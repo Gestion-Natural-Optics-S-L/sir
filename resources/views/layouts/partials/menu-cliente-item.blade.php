@@ -3,16 +3,23 @@
     $tieneHijos = !empty($item['hijos']);
     $collapseId = 'menucli-' . $item['id'];
     $nivel1 = $item['nivel'] === 1;
+
+    // Página actual: la opción se marca y las secciones que la contienen se dejan abiertas
+    $actual = \App\Services\MenuClienteService::esActual($item);
+    $abierto = $tieneHijos && \App\Services\MenuClienteService::contieneActual($item);
 @endphp
 
-<li class="{{ $nivel1 ? 'py-1 nav-item drop' : 'w-100 py-1 nav-item d-flex flex-column align-items-end' }}">
+<li class="{{ $nivel1 ? 'py-1 nav-item drop' : 'w-100 py-1 nav-item d-flex flex-column align-items-end' }}"
+    style="--color-seccion: {{ $color }};">
     @if ($tieneHijos)
-        <a class="{{ $nivel1 ? 'py-1 nav-link' : 'w_intern nav-link py-1' }} collapsed" href="#{{ $collapseId }}"
-            data-toggle="collapse" aria-expanded="false" data-idajax="{{ $item['idajax'] }}">
+        <a class="{{ $nivel1 ? 'py-1 nav-link' : 'w_intern nav-link py-1' }} {{ $abierto ? 'menu-cliente-ruta' : 'collapsed' }}"
+            href="#{{ $collapseId }}" data-toggle="collapse" aria-expanded="{{ $abierto ? 'true' : 'false' }}"
+            data-idajax="{{ $item['idajax'] }}">
             <i class="fa-solid {{ $item['icono'] }}" style="color: {{ $color }};"></i>
             <span class="text-dark text-uppercase {{ $nivel1 ? '' : 'span-nav-lvl1' }}">{{ $item['nombre'] }}</span>
         </a>
-        <div class="rounded m-0 background-toggled1 collapse" id="{{ $collapseId }}" aria-expanded="false">
+        <div class="rounded m-0 background-toggled1 collapse {{ $abierto ? 'show' : '' }}" id="{{ $collapseId }}"
+            aria-expanded="{{ $abierto ? 'true' : 'false' }}">
             <ul class="flex-column pl-2 nav margin-toggled">
                 @foreach ($item['hijos'] as $hijo)
                     @include('layouts.partials.menu-cliente-item', ['item' => $hijo, 'color' => $color])
@@ -20,8 +27,9 @@
             </ul>
         </div>
     @else
-        <a class="{{ $nivel1 ? 'py-1 nav-link' : 'w_intern1 nav-link py-1' }} {{ $item['url'] ? '' : 'disabled opacity-50' }}"
+        <a class="{{ $nivel1 ? 'py-1 nav-link' : 'w_intern1 nav-link py-1' }} {{ $item['url'] ? '' : 'disabled opacity-50' }} {{ $actual ? 'menu-cliente-activo' : '' }}"
             href="{{ $item['url'] ?? '#' }}" data-idajax="{{ $item['idajax'] }}"
+            @if ($actual) aria-current="page" @endif
             @if ($item['url'] && !empty($item['nueva_pestana'])) target="_blank" rel="noopener" @endif
             @if (!$item['url']) aria-disabled="true" title="Pendiente de migrar" @endif>
             <i class="fa-solid {{ $item['icono'] }}" style="color: {{ $color }};"></i>

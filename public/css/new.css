@@ -1256,3 +1256,52 @@ div#serviciosTable_wrapper {
 .avisos-cliente i {
     color: #f6c23e;
 }
+
+/* Cierre Comercial: tablas de importes por proveedor y mes */
+.tabla-consumos {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.tabla-consumos .fila-subtotal td,
+.tabla-consumos .fila-total td {
+    background: #ddd;
+    font-weight: bold;
+}
+
+.consumo-centralizado {
+    color: #76a18e;
+}
+
+.consumo-no-centralizado {
+    color: red;
+}
+
+/* Menú del cliente: opción de la página actual y secciones que la contienen
+   (--color-seccion lo pone menu-cliente-item.blade.php con el color de la sección) */
+.sidebar .nav-item .nav-link.menu-cliente-activo {
+    background: color-mix(in srgb, var(--color-seccion) 18%, #fff);
+    border-left: 4px solid var(--color-seccion);
+    border-radius: .35rem;
+}
+
+.sidebar .nav-item .nav-link.menu-cliente-activo span,
+.sidebar .nav-item .nav-link.menu-cliente-ruta span {
+    font-weight: 700;
+}
+
+/* Lentes Oftálmicas > proveedor: tiras de meses actualizados (FC / CON / DD) */
+.mes-cierre {
+    display: inline-block;
+    min-width: 2.6em;
+    padding: 3px 4px;
+    text-align: center;
+    background: #ddd;
+    border-radius: 2px;
+}
+
+.mes-cierre-hecho {
+    background: #41bab9;
+    color: #fff;
+    font-weight: bold;
+}

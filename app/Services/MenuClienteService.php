@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Route;
  *    miraba la opción concreta) y, si es de proveedor (config sir_menu.proveedores_consumo),
  *    solo si el cliente tiene consumos con ese proveedor en el año.
  *
+ * Las opciones de config sir_menu.ocultos no se muestran nunca.
+ *
  * Diferencia con el antiguo: una sección con hijos pero sin ningún hijo visible no se muestra
  * (en el antiguo salía el recuadro, pero al pulsarlo no aparecía nada).
  */
@@ -27,7 +29,10 @@ class MenuClienteService
 {
     public function arbol(string $empresa, string $emplid, string $weblogin, int $year, array $params = []): array
     {
-        $filas = collect((new NAT_SIR_MENU)->getMenuUno($empresa))->map(fn ($r) => $this->normalizar($r, $params));
+        $ocultos = config('sir_menu.ocultos', []);
+        $filas = collect((new NAT_SIR_MENU)->getMenuUno($empresa))
+            ->reject(fn ($r) => in_array(trim($r->IDAJAX), $ocultos, true))
+            ->map(fn ($r) => $this->normalizar($r, $params));
 
         $permitidos = DB::connection('sqlsrv_AXDB30')
             ->table('vw_sir_permisos')
@@ -84,11 +89,45 @@ class MenuClienteService
         return $menu;
     }
 
+    /**
+     * ¿La opción lleva a la página actual? Se compara solo la ruta (sin query), así que
+     * cambiar de año o de cliente no cambia la opción marcada.
+     * No se guarda en el árbol porque el árbol está en caché y es el mismo para todas las páginas.
+     */
+    public static function esActual(array $item): bool
+    {
+        return $item['url'] !== null
+            && parse_url($item['url'], PHP_URL_PATH) === parse_url(request()->url(), PHP_URL_PATH);
+    }
+
+    /** ¿La opción o alguna de sus descendientes lleva a la página actual? */
+    public static function contieneActual(array $item): bool
+    {
+        if (self::esActual($item)) {
+            return true;
+        }
+        foreach ($item['hijos'] ?? [] as $hijo) {
+            if (self::contieneActual($hijo)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Cuentas de proveedor con consumo, por weblogin y año (una sola consulta por menú). */
+    private array $proveedoresConConsumo = [];
+
     private function tieneConsumos(string $idajax, string $weblogin, int $year): bool
     {
         $proveedor = config("sir_menu.proveedores_consumo.$idajax");
+        if ($proveedor === null) {
+            return true;
+        }
 
-        return $proveedor === null || PROCEDURES::checkConsumos($weblogin, $proveedor, $year);
+        $this->proveedoresConConsumo["$weblogin|$year"] ??= PROCEDURES::getProveedoresCristalesConConsumo($weblogin, $year);
+
+        return in_array($proveedor, $this->proveedoresConConsumo["$weblogin|$year"], true);
     }
 
     private function normalizar(object $r, array $params): array

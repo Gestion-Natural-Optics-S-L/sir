@@ -37,7 +37,33 @@ return [
         'cuadrodemandoanual'   => ['ruta' => 'informes.show', 'params' => ['tipo' => 'CMA']],
         'CuadroMandoAnual'     => ['ruta' => 'informes.show', 'params' => ['tipo' => 'CMA']],
         'presenciaonline'      => ['ruta' => 'informes.presencia', 'nueva_pestana' => true],
+
+        // Cierre Comercial (antes webs/clientes/consumos/)
+        'cglobal' => ['ruta' => 'consumos.proveedores', 'params' => ['origen' => 'facturado']], // vision_global.php
+        'consumoscpt' => 'consumos.vision_facturado', // vision_proveedor.php
+        'monturasxcoleccion' => 'consumos.monturas_coleccion', // monturasxcoleccion.php
+
+        // Lentes Oftálmicas (antes consumos/lentes/; el proveedor es el ?proveedor= de menu.js)
+        'cresumenlentes' => 'consumos.lentes_resumen',
+        'clentesessilor' => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '103']],
+        'clentesindo'    => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1878']],
+        'clentesprats'   => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1012']],
+        'clenteshoya'    => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '359']],
+        'clentesseiko'   => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1651']],
+        'clentesnsl'     => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => 'nsl']],
+        'vision_general_consumido' => 'consumos.vision_consumido', // vision_global_consumido.php
+        'proveedor_consumido' => ['ruta' => 'consumos.proveedores', 'params' => ['origen' => 'consumido']], // proveedor_consumido.php
+
+        // Negocio
+        'potencial3' => 'negocio.fidelizacion', // Grado Fidelizacion (antes webs/clientes/potencial/fidelizacion.php)
     ],
+
+    /*
+    | Opciones que no se muestran aunque estén activas en NAT_SIR_MENU y haya permiso.
+    |  - potencial2 (Capacidad Ventas): leía y guardaba en Budget_EndSales / BUDGET_ENDSALESPENDING,
+    |    que no tienen datos validados desde 2016.
+    */
+    'ocultos' => ['potencial2'],
 
     'informes' => [
         // Dónde están los PDFs (carpeta sir_docs del servidor nuevo)
@@ -56,7 +82,8 @@ return [
     /*
     | Opciones de nivel 3 que solo se muestran si el cliente tiene consumos con
     | ese proveedor en el año (IDAJAX => cuenta de proveedor). Copiado tal cual
-    | de menu_cliente.php.
+    | de menu_cliente.php. El consumo sale de func_SIR_CRISTALES (ver
+    | PROCEDURES::getProveedoresCristalesConConsumo).
     */
     'proveedores_consumo' => [
         'clentesessilor' => '103',

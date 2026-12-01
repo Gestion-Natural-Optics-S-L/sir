@@ -22,6 +22,11 @@ class AboutController extends Controller
 
     protected $data = [];
 
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     public function index(Request $request)
     {
         $mesesName = [
@@ -47,6 +52,10 @@ class AboutController extends Controller
         //dd($nombre, $empresa, $axapta, $weblogin);
 
         $this->data['clienteInfo'] = CUSTTABLE::getInfoCliente($empresa, $axapta);
+        if (!$this->data['clienteInfo']) {
+            // Empresa o código de cliente que no existe (URL editada a mano o enlace antiguo)
+            return redirect()->route('home')->with('error', __('client.client_not_found'));
+        }
         if (empty($this->data['clienteInfo']->NOMBRECOMERCIAL)) {
             $this->data['clienteInfo']->NOMBRECOMERCIAL = $this->data['clienteInfo']->name;
         }

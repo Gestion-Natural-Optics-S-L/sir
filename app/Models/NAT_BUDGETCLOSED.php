@@ -39,6 +39,21 @@ class NAT_BUDGETCLOSED extends Model
         return (float) $potencial;
     }
 
+    /**
+     * Fecha del último cierre comercial de la empresa (la más antigua de las filas CIERRE,
+     * mismo criterio que getMesCalculo). Null si no hay.
+     */
+    public static function getFechaCierre($empresa): ?\Carbon\Carbon
+    {
+        $fecha = DB::connection('sqlsrv_AXDB30')
+            ->table('nat_budgetclosed as p')
+            ->where('p.DATAAREAID', $empresa)
+            ->whereRaw("LTRIM(p.vendaccount) = 'CIERRE'")
+            ->min('p.fecha');
+
+        return $fecha ? \Carbon\Carbon::parse($fecha) : null;
+    }
+
     public static function getMesCalculo($empresa)
     {
         $mescalculo = DB::connection('sqlsrv_AXDB30')

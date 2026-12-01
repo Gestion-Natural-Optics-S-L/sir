@@ -46,4 +46,23 @@ Route::get('/about/shops', 'AboutController@getShops')->name('about.getShops');
 Route::get('/informes/presencia-online', 'InformesController@presenciaOnline')->name('informes.presencia');
 Route::get('/informes/{tipo}', 'InformesController@show')->name('informes.show');
 
+// Cierre Comercial (antes webs/clientes/consumos/)
+Route::get('/cierre-comercial/proveedores/{origen}', 'ConsumosController@proveedores')
+    ->whereIn('origen', App\Services\ConsumosProveedorService::ORIGENES)
+    ->name('consumos.proveedores');
+Route::get('/cierre-comercial/monturas-por-coleccion', 'ConsumosController@monturasPorColeccion')
+    ->name('consumos.monturas_coleccion');
+Route::get('/cierre-comercial/lentes/resumen', 'ConsumosController@lentesResumen')
+    ->name('consumos.lentes_resumen');
+Route::get('/cierre-comercial/lentes/proveedor/{proveedor}', 'ConsumosController@lentesProveedor')
+    ->where('proveedor', '[A-Za-z0-9+]{1,20}')
+    ->name('consumos.lentes_proveedor');
+Route::get('/cierre-comercial/vision-general-facturado', 'ConsumosController@visionGeneralFacturado')
+    ->name('consumos.vision_facturado');
+Route::get('/cierre-comercial/vision-general-consumido', 'ConsumosController@visionGeneralConsumido')
+    ->name('consumos.vision_consumido');
+
+// Negocio
+Route::get('/negocio/grado-fidelizacion', 'NegocioController@gradoFidelizacion')->name('negocio.fidelizacion');
+
 
