@@ -18,6 +18,7 @@ class NAT_SIR_MENU extends Model
     {
         return DB::connection('sqlsrv_AXDB30')
             ->table('nat_sir_menu as A')
+            ->select(['A.*', 'B.VALUE', 'C.FILE_']) // sin esto, columnas de B/C (p. ej. DESCRIPCION) pisan las de A
             ->join('NATSIRCOLORS as B', 'A.COLOR', '=', 'B.IDCOLOR')
             ->join('NATSIRLOGOS as C', 'C.IDLOGO', '=', 'A.ICON')
             ->where('A.activo', 1)

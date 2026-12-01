@@ -84,5 +84,13 @@
   "auth.remember_me": "Recorda'm",
   "auth.login": "Accés",
   "auth.password": "Clau",
-  "auth.about": "Sobre el client"
+  "auth.about": "Sobre el client",
+  "client.unread_notices": "Avisos sense llegir",
+  "client.pd_shop": "PD",
+  "client.shop": "Botiga",
+  "client.fideliza_reports": "Informes Fideliza",
+  "client.document_name": "Nom del document",
+  "client.month": "Mes",
+  "client.no_information": "Sense informació",
+  "client.report_not_available": "Informe no disponible per a aquest associat"
 }

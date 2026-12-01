@@ -12,6 +12,10 @@
 
                 <div class="card-profile-image mt-4">
                     <h2>{{ $clienteInfo->NOMBRECOMERCIAL }}</h2>
+                    <span class="avisos-cliente">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        ({{ $avisos }}) {{ __('client.unread_notices') }}
+                    </span>
                 </div>
 
                 <div class="card-body">
@@ -261,7 +265,7 @@
                                                                 <input type="text" id="Gestor_personal"
                                                                     class="form-control" name="Gestor_personal"
                                                                     placeholder="{{ __('client.personal_manager') }}"
-                                                                    value="{{ trim($gestores['EmplGestor']) }} - {{ trim($gestores['EmplGestorName']) }}"
+                                                                    value="{{ trim($gestores['EmplGestor'] ?? '') }} - {{ trim($gestores['EmplGestorName'] ?? '') }}"
                                                                     disabled>
                                                             </div>
                                                         </div>
@@ -272,7 +276,7 @@
                                                                 <input type="text" id="Asesor_comercial"
                                                                     class="form-control" name="Asesor_comercial"
                                                                     placeholder="{{ __('client.commercial_advisor') }}"
-                                                                    value="{{ trim($gestores['EmplComercial']) }} - {{ trim($gestores['EmplComercialName']) }}"
+                                                                    value="{{ trim($gestores['EmplComercial'] ?? '') }} - {{ trim($gestores['EmplComercialName'] ?? '') }}"
                                                                     disabled>
                                                             </div>
                                                         </div>
@@ -304,7 +308,7 @@
                                                                 <input type="text" id="Trab" class="form-control"
                                                                     name="Trab"
                                                                     placeholder="{{ __('client.personal_manager') }}"
-                                                                    value="{{ number_format($gestores['Tiendas'], 0, ',', '') }}/{{ number_format($gestores['Empleados'], 1, '.', '') }}"
+                                                                    value="{{ number_format($gestores['Tiendas'] ?? 0, 0, ',', '') }}/{{ number_format($gestores['Empleados'] ?? 0, 1, '.', '') }}"
                                                                     disabled>
                                                             </div>
                                                         </div>
@@ -383,43 +387,83 @@
                                                             </div>
                                                         </div>
                                                         @php
-                                                            $fidelidad = '';
-                                                            if (
-                                                                !empty($capacidades['totalCapacidad']) &&
-                                                                $capacidades['totalCapacidad'] != 0
-                                                            ) {
-                                                                $consumo = number_format(
-                                                                    ($capacidades['totalConsumido'] /
-                                                                        $capacidades['totalCapacidad']) *
-                                                                        100,
-                                                                    2,
-                                                                    ',',
-                                                                    '.',
-                                                                );
-                                                            } else {
-                                                                $consumo = 0;
-                                                            }
+                                                            // Fidelidad consumido = consumido / capacidad * 100
+                                                            // Verde si > 50 %, rojo en caso contrario (como en el SIR antiguo)
+                                                            $consumo = !empty($capacidades['totalCapacidad'])
+                                                                ? ($capacidades['totalConsumido'] / $capacidades['totalCapacidad']) * 100
+                                                                : 0;
+                                                            $fidelidad = $consumo > 50 ? 'fidelidad-ok' : 'fidelidad-ko';
                                                         @endphp
-
-
-                                                        @if ($consumo > 50)
-                                                            @php $fidelidad = 'REEMBOLSO'; @endphp
-                                                        @endif
 
                                                         <div class="col-lg-6">
                                                             <div class="form-group focused">
                                                                 <label class=" text-uppercase"
-                                                                    for="Producto_comercial">{{ __('client.consumed_loyalty') }}</label>
-                                                                <input type="text" id="Producto_comercial"
+                                                                    for="Fidelidad_consumido">{{ __('client.consumed_loyalty') }}</label>
+                                                                <input type="text" id="Fidelidad_consumido"
                                                                     class="form-control {{ $fidelidad }}"
-                                                                    name="Producto_comercial"
+                                                                    name="Fidelidad_consumido"
                                                                     placeholder="{{ __('client.consumed_loyalty') }}"
-                                                                    value="{{ $consumo }}%" disabled>
+                                                                    value="{{ number_format($consumo, 2, ',', '.') }}%" disabled>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            {{-- Información interna: solo empleados de AboutController::EMPLEADOS_INFO_INTERNA --}}
+                                            @if ($verInfoInterna)
+                                                <hr class="sidebar-divider2">
+
+                                                <div class="row">
+                                                    <div class="col-lg-8">
+                                                        <div class="form-group focused">
+                                                            <label class=" text-uppercase" for="info_path">Path</label>
+                                                            <div class="input-group">
+                                                                <input type="text" id="info_path" class="form-control"
+                                                                    name="info_path" placeholder="Path"
+                                                                    value="{{ $infoPath }}" disabled>
+                                                                <div class="input-group-append">
+                                                                    <a class="btn btn-primary" target="_blank"
+                                                                        href="file:///{{ $infoPath }}">
+                                                                        <i class="fas fa-folder-open"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-4">
+                                                        <div class="form-group focused">
+                                                            <label class=" text-uppercase" for="cti_phone">CTI</label>
+                                                            <div class="input-group">
+                                                                <input type="text" id="cti_phone" class="form-control"
+                                                                    name="cti_phone" value="{{ trim($clienteInfo->phone) }}"
+                                                                    disabled>
+                                                                <div class="input-group-append">
+                                                                    <a class="btn btn-primary" target="_blank"
+                                                                        href="http://tienda.naturaloptics.com/sir/cti/vwphone62usuaris.php?phone={{ urlencode(trim($clienteInfo->phone)) }}">
+                                                                        <i class="fas fa-phone"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                @if (!empty($pdTiendas))
+                                                    <div class="row mt-3">
+                                                        @foreach ($pdTiendas as $pd)
+                                                            <div class="col-lg-3">
+                                                                <div class="form-group focused">
+                                                                    <label class=" text-uppercase">{{ __('client.pd_shop') }}</label>
+                                                                    <input type="text" class="form-control"
+                                                                        value="{{ trim($pd['estadopd']) }} - {{ __('client.shop') }} {{ trim($pd['Tienda']) }}"
+                                                                        disabled>
+                                                                </div>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
+                                            @endif
 
                                         </div>
                                     </form>
@@ -1108,7 +1152,7 @@
 
                     @if ($devolucion > 0)
                         <div class="card-profile-image mb-4">
-                            <span class="devolucion">{{ __(client . refund_for_amount) }}:
+                            <span class="devolucion">{{ __('client.refund_for_amount') }}:
                                 {{ number_format($devolucion, 2, ',', '.') }}
                                 €</span>
                         </div>

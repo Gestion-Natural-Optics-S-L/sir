@@ -84,5 +84,13 @@
   "auth.remember_me": "Remember Me",
   "auth.login": "Login",
   "auth.password": "Password",
-  "auth.about": "About the client"
+  "auth.about": "About the client",
+  "client.unread_notices": "Unread notices",
+  "client.pd_shop": "PD",
+  "client.shop": "Shop",
+  "client.fideliza_reports": "Fideliza reports",
+  "client.document_name": "Document name",
+  "client.month": "Month",
+  "client.no_information": "No information",
+  "client.report_not_available": "Report not available for this member"
 }

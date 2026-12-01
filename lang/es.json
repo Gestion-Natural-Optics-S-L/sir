@@ -89,5 +89,13 @@
   "auth.password": "Clave",
   "auth.about": "Sobre el cliente",
   "auth.negocio": "Negocio",
-  "auth.electronic_invoice": "e-Factura"
+  "auth.electronic_invoice": "e-Factura",
+  "client.unread_notices": "Avisos sin leer",
+  "client.pd_shop": "PD",
+  "client.shop": "Tienda",
+  "client.fideliza_reports": "Informes Fideliza",
+  "client.document_name": "Nombre del documento",
+  "client.month": "Mes",
+  "client.no_information": "Sin información",
+  "client.report_not_available": "Informe no disponible para este asociado"
 }

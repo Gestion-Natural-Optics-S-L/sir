@@ -68,6 +68,35 @@ class PROCEDURES extends Model
         return !empty($results) ? $results[0]->Potencial2 : 0;
     }
 
+    /**
+     * Port de Consumos::checkConsumos del SIR antiguo.
+     * Devuelve true si el cliente tiene consumo (> 0) con el proveedor en el año indicado.
+     */
+    public static function checkConsumos($weblogin, $proveedor, $year, array $budgetLevels = ['6'])
+    {
+        $placeholders = implode(',', array_fill(0, count($budgetLevels), '?'));
+
+        $rows = DB::connection('sqlsrv_AXDB30')->select("
+            SELECT b.DateAny AS year,
+                   SUM(b.EurosAct) AS Presupuesto,
+                   SUM(b.EurosRealAct) AS Consumo
+            FROM func_budger(?) b
+            WHERE b.BudgetLevel IN ($placeholders)
+              AND LTRIM(VendAccount) = ?
+              AND b.DateAny = ?
+              AND b.WEBLOGIN = ?
+            GROUP BY b.DateAny
+        ", array_merge([(int) $year], $budgetLevels, [$proveedor, (int) $year, $weblogin]));
+
+        foreach ($rows as $row) {
+            if ($row->Consumo > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function getRealizadoAFecha($weblogin)
     {
         $result = DB::connection('sqlsrv_AXDB30')->select(

@@ -42,4 +42,8 @@ Route::get('/about', 'AboutController@index')->name('about');
 // Llamada AJAX para cargar shops dinámicamente
 Route::get('/about/shops', 'AboutController@getShops')->name('about.getShops');
 
+// Informes Fideliza (antes webs/clientes/docs/)
+Route::get('/informes/presencia-online', 'InformesController@presenciaOnline')->name('informes.presencia');
+Route::get('/informes/{tipo}', 'InformesController@show')->name('informes.show');
+
 

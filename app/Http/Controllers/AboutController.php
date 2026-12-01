@@ -14,6 +14,12 @@ use Carbon\Carbon;
 
 class AboutController extends Controller
 {
+    /**
+     * Empleados que pueden ver la información interna del cliente (path, CTI y PD).
+     * Misma lista que en el SIR antiguo (info_cliente.php).
+     */
+    const EMPLEADOS_INFO_INTERNA = ['02', '595', '550', '590'];
+
     protected $data = [];
 
     public function index(Request $request)
@@ -56,6 +62,15 @@ class AboutController extends Controller
         $this->data['capacidades'] = PROCEDURES::getInfoClient($weblogin);
         $this->data['gestores'] = SIR_WEBLOGIN::getInfoEmplWeblogin($empresa, $weblogin);
         $this->data['shopsInfo'] = CUSTTABLE::getClientesStatus($weblogin, $empresa);
+        $this->data['avisos'] = CUSTTABLE::getAvisos($weblogin, $empresa);
+
+        // Bloque restringido: solo para los empleados de EMPLEADOS_INFO_INTERNA
+        $empleado = trim((string) (Auth::user()->EMPLID ?? ''));
+        $this->data['verInfoInterna'] = in_array($empleado, self::EMPLEADOS_INFO_INTERNA, true);
+        if ($this->data['verInfoInterna']) {
+            $this->data['infoPath'] = CUSTTABLE::getInfoPath($empresa, $weblogin);
+            $this->data['pdTiendas'] = CUSTTABLE::getPDweblogin($empresa, $weblogin);
+        }
 
         //dd($this->data);
 

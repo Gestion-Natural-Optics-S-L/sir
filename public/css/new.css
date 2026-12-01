@@ -1236,3 +1236,23 @@ div#serviciosTable_wrapper {
         width: 45.666667% !important;
     }
 }
+/* Fidelidad consumido (vista about) */
+.fidelidad-ok {
+    font-weight: bold;
+    color: green !important;
+}
+
+.fidelidad-ko {
+    font-weight: bold;
+    color: red !important;
+}
+
+/* Contador de avisos sin leer (vista about) */
+.avisos-cliente {
+    font-weight: bold;
+    color: red;
+}
+
+.avisos-cliente i {
+    color: #f6c23e;
+}
