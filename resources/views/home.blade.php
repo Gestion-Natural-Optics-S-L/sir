@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('main-content')
-    <!-- Page Heading -->
     <h1 class="h3 mb-4 text-gray-800">{{ __('auth.dashboard') }}</h1>
 
     @if (session('success'))
@@ -45,99 +44,9 @@
                 </div>
             </div>
         </div>
-
-
-        {{--  <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Earnings (Monthly)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">$40,000</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Earnings (Annual)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">$215,000</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Tasks</div>
-                            <div class="row no-gutters align-items-center">
-                                <div class="col-auto">
-                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">50%</div>
-                                </div>
-                                <div class="col">
-                                    <div class="progress progress-sm mr-2">
-                                        <div class="progress-bar bg-info" role="progressbar" style="width: 50%"
-                                            aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">{{ __('Users') }}</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $widget['users'] }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-users fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div> --}}
     </div>
 
     <div class="row">
-
-        {{-- <div class="col-12 col-lg-4 mb-2">
-            <!-- Topbar Search -->
-            <form class="form-inline mr-auto my-2 my-md-0 w-100 navbar-search">
-                <div class="input-group w-100">
-                    <input type="text" class="form-control bg-white border-0 small" placeholder="{{ __('auth.search') }}"
-                        aria-label="Search" aria-describedby="basic-addon2">
-                    <div class="input-group-append">
-                        <button class="btn btn-primary" type="button">
-                            <i class="fas fa-search fa-sm"></i>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div> --}}
         <input type="hidden" id="perfil" value="{{ Auth::user()->PBAUSERPROFILE }}">
         <input type="hidden" id="usuario" value="{{ Auth::user()->EMPLID }}">
         
@@ -237,23 +146,19 @@
                             }
                         },
                         orderCellsTop: true,
-                        pagingType: "simple_numbers", // Usa paginador con números simples
+                        pagingType: "simple_numbers",
                         drawCallback: function() {
-                            // Limita visualmente a 4 páginas usando jQuery
                             const maxPagesToShow = pag;
                             const $pagination = $('.dataTables_paginate .pagination');
                             const $pageButtons = $pagination.find('li:not(.previous):not(.next)');
 
                             if ($pageButtons.length > maxPagesToShow) {
                                 $pageButtons.hide();
-
-                                // Mostrar las primeras 4 (puedes adaptar esto para mostrar alrededor de la página actual)
                                 $pageButtons.slice(0, maxPagesToShow).show();
                             }
                         },
                         initComplete: function() {
                             $('#datatableBuscarCliente_filter label input').focus();
-                            // Cambiar las clases después de que se renderiza el DataTable
                             $('#datatableBuscarCliente_info')
                                 .parent()
                                 .removeClass('col-md-5')
@@ -271,16 +176,12 @@
                             $('#datatableBuscarCliente_filter').parent()
                                 .removeClass('col-sm-12 col-md-6')
                                 .addClass('col-6');
-                            // Reordenar el contenido del label de "Mostrar registros"
                             const $lengthLabel = $('#datatableBuscarCliente_length label');
                             const $select = $lengthLabel.find('select');
-
-                            // Capturar el select y reconstruir el label como tú quieres
                             $lengthLabel.html('Mostrar registros: ').append($select);
                         }
                     });
 
-                // Recargar tabla al cambiar empresa
                 $('#empresa').on('change', function() {
                     datatableBuscarCliente.ajax.reload();
                 });

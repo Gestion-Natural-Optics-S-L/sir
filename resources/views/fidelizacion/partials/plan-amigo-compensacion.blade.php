@@ -1,4 +1,3 @@
-{{-- Detalle de una factura liquidada del Plan Amigo (se inserta debajo de su fila) --}}
 @if ($filas === null)
     <p class="m-2 text-muted">{{ __('client.report_not_available') }}</p>
 @elseif (empty($filas))

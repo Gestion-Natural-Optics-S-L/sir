@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @php
-    // round + 0 evita que salga "-0,00 €" con restos de céntimos negativos
     $eur = fn ($v) => number_format(round($v, 2) + 0, 2, ',', '.') . ' €';
     $tituloSeccion = $origen === 'consumido' ? 'client.consumed_from_suppliers' : 'client.invoiced_to_suppliers';
 @endphp
@@ -10,7 +9,6 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3 m-0 text-gray-800">{{ $titulo }} <small class="text-muted">({{ $weblogin }})</small></h1>
 
-        {{-- Selector de año: los 4 últimos, como en el SIR antiguo --}}
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -28,7 +26,7 @@
 
     @foreach ($secciones as $seccion)
         @php
-            $conDetalle = !empty($seccion['detalle']); // columna Colección (Monturas x Colección)
+            $conDetalle = !empty($seccion['detalle']);
             $columnasNombre = 1 + ($seccion['agrupacion'] !== null ? 1 : 0) + ($conDetalle ? 1 : 0);
         @endphp
         <div class="card shadow mb-4">

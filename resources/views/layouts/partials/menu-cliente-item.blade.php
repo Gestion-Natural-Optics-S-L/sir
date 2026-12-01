@@ -1,15 +1,9 @@
-{{-- Opción del menú del cliente. Variables: $item (nodo de MenuClienteService), $color (color de su sección) --}}
 @php
     $tieneHijos = !empty($item['hijos']);
     $collapseId = 'menucli-' . $item['id'];
     $nivel1 = $item['nivel'] === 1;
-
-    // El nombre de NAT_SIR_MENU está solo en castellano: si hay traducción "menu.<nombre_en_snake_case>"
-    // en lang/*.json se usa esa (por nombre y no por IDAJAX, porque un mismo IDAJAX se llama distinto según la empresa)
     $claveNombre = 'menu.' . \Illuminate\Support\Str::slug($item['nombre'], '_');
     $nombre = \Illuminate\Support\Facades\Lang::has($claveNombre) ? __($claveNombre) : $item['nombre'];
-
-    // Página actual: la opción se marca y las secciones que la contienen se dejan abiertas
     $actual = \App\Services\MenuClienteService::esActual($item);
     $abierto = $tieneHijos && \App\Services\MenuClienteService::contieneActual($item);
 @endphp
@@ -25,7 +19,6 @@
         </a>
         <div class="rounded m-0 background-toggled1 collapse {{ $abierto ? 'show' : '' }}" id="{{ $collapseId }}"
             aria-expanded="{{ $abierto ? 'true' : 'false' }}">
-            {{-- menu-cli-hijos: sangría + línea guía del color de la sección (new.css) --}}
             <ul class="flex-column nav menu-cli-hijos">
                 @foreach ($item['hijos'] as $hijo)
                     @include('layouts.partials.menu-cliente-item', ['item' => $hijo, 'color' => $color])

@@ -12,24 +12,17 @@
 
                 <div class="card-profile-image mt-4">
                     <h2>{{ $clienteInfo->NOMBRECOMERCIAL }}</h2>
-                    <span class="avisos-cliente">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        ({{ $avisos }}) {{ __('client.unread_notices') }}
-                    </span>
                 </div>
 
                 <div class="card-body">
 
-                    <!-- Nav tabs -->
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
-                        <!-- botón información general -->
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="InformacionCli-tab" data-bs-toggle="tab"
                                 data-bs-target="#InformacionCli" type="button" role="tab">
                                 {{ __('client.general_information') }}
                             </button>
                         </li>
-                        <!-- botón servicios -->
                         <li class="nav-item" role="servicios">
                             <button class="nav-link" id="servicios-tab" data-bs-toggle="tab" data-bs-target="#servicios"
                                 type="button" role="tab">
@@ -38,9 +31,7 @@
                         </li>
                     </ul>
 
-                    <!-- Tab content -->
                     <div class="tab-content mt-3">
-                        <!-- información general -->
                         <div class="tab-pane fade show active" id="InformacionCli" role="tabpanel">
                             <div class="row">
                                 <div class="col-12">
@@ -110,11 +101,6 @@
                                                                     onclick="window.location.href='tel:{{ trim($clienteInfo->phone) }}'">
                                                                     <i class="fas fa-phone"></i>
                                                                 </button>
-                                                                {{-- 
-                                                                <button class="btn btn-primary" type="button"
-                                                                    onclick="window.location='callto:{{ $clienteInfo->phone }}'"><i
-                                                                        class="fas fa-phone"></i></button>
-                                                                --}}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -387,12 +373,13 @@
                                                             </div>
                                                         </div>
                                                         @php
-                                                            // Fidelidad consumido = consumido / capacidad * 100
-                                                            // Verde si > 50 %, rojo en caso contrario (como en el SIR antiguo)
                                                             $consumo = !empty($capacidades['totalCapacidad'])
-                                                                ? ($capacidades['totalConsumido'] / $capacidades['totalCapacidad']) * 100
+                                                                ? ($capacidades['totalConsumido'] /
+                                                                        $capacidades['totalCapacidad']) *
+                                                                    100
                                                                 : 0;
-                                                            $fidelidad = $consumo > 50 ? 'fidelidad-ok' : 'fidelidad-ko';
+                                                            $fidelidad =
+                                                                $consumo > 50 ? 'fidelidad-ok' : 'fidelidad-ko';
                                                         @endphp
 
                                                         <div class="col-lg-6">
@@ -403,14 +390,14 @@
                                                                     class="form-control {{ $fidelidad }}"
                                                                     name="Fidelidad_consumido"
                                                                     placeholder="{{ __('client.consumed_loyalty') }}"
-                                                                    value="{{ number_format($consumo, 2, ',', '.') }}%" disabled>
+                                                                    value="{{ number_format($consumo, 2, ',', '.') }}%"
+                                                                    disabled>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            {{-- Información interna: solo empleados de AboutController::EMPLEADOS_INFO_INTERNA --}}
                                             @if ($verInfoInterna)
                                                 <hr class="sidebar-divider2">
 
@@ -436,8 +423,8 @@
                                                             <label class=" text-uppercase" for="cti_phone">CTI</label>
                                                             <div class="input-group">
                                                                 <input type="text" id="cti_phone" class="form-control"
-                                                                    name="cti_phone" value="{{ trim($clienteInfo->phone) }}"
-                                                                    disabled>
+                                                                    name="cti_phone"
+                                                                    value="{{ trim($clienteInfo->phone) }}" disabled>
                                                                 <div class="input-group-append">
                                                                     <a class="btn btn-primary" target="_blank"
                                                                         href="http://tienda.naturaloptics.com/sir/cti/vwphone62usuaris.php?phone={{ urlencode(trim($clienteInfo->phone)) }}">
@@ -454,7 +441,8 @@
                                                         @foreach ($pdTiendas as $pd)
                                                             <div class="col-lg-3">
                                                                 <div class="form-group focused">
-                                                                    <label class=" text-uppercase">{{ __('client.pd_shop') }}</label>
+                                                                    <label
+                                                                        class=" text-uppercase">{{ __('client.pd_shop') }}</label>
                                                                     <input type="text" class="form-control"
                                                                         value="{{ trim($pd['estadopd']) }} - {{ __('client.shop') }} {{ trim($pd['Tienda']) }}"
                                                                         disabled>
@@ -470,7 +458,6 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- Servicios -->
                         <div class="tab-pane fade show" id="servicios" role="tabpanel">
                             @php
                                 $shops = [];
@@ -494,8 +481,6 @@
                                     }
                                     $x++;
                                 }
-
-                                //dd($shops);
 
                             @endphp
 
@@ -803,352 +788,8 @@
                                     </table>
                                 </div>
                             </div>
-
-                            {{-- <div class="tab-pane fade show" id="servicios" role="tabpanel">
-                                @php
-                                    $shops = [];
-                                    $x = 0;
-                                    foreach ($shopsInfo as $k => $shop) {
-                                        if ($x > 0) {
-                                            $shops[$x] = new \App\class\CUSTTABLE_CLASS(
-                                                $empresa,
-                                                $k,
-                                                $clienteInfo->WEBLOGIN,
-                                                $shop,
-                                                $shops[0]->ownProduct,
-                                            );
-                                        } else {
-                                            $shops[$x] = new \App\class\CUSTTABLE_CLASS(
-                                                $empresa,
-                                                $k,
-                                                $clienteInfo->WEBLOGIN,
-                                                $shop,
-                                            );
-                                        }
-                                        $x++;
-                                    }
-
-                                    $niveles = [
-                                        '100' => 'Basic',
-                                        '123' => 'Profesional: FACEBOOK',
-                                        '142' => 'Profesional: FACEBOOK + INSTAGRAM',
-                                        '124' => 'Advanced: FACEBOOK',
-                                        '131' => 'PROMO',
-                                        '143' => 'Advanced: FACEBOOK INSTAGRAM',
-                                        '153' => 'PREMIUM +',
-                                    ];
-
-                                    // Buscar el nivel del primer shop
-                                    $nivelTexto = null;
-                                    $codigoNivel = null;
-                                    foreach ($niveles as $codigo => $texto) {
-                                        if (isset($shops[0]->finantial[$codigo])) {
-                                            $nivelTexto = $texto;
-                                            $codigoNivel = $codigo;
-                                            break;
-                                        }
-                                    }
-
-                                    // Servicios normales (services)
-                                    $servicios = [
-                                        ['key' => '6', 'label' => 'Natural View / Ugosoft'],
-                                        ['key' => '7', 'label' => __('client.sales_assistant')],
-                                        ['key' => '13', 'label' => __('client.fideliza_use')],
-                                        ['key' => '9', 'label' => 'Natural TV'],
-                                        ['key' => '8', 'label' => __('client.app_download')],
-                                        ['key' => '1', 'label' => __('client.web_profile')],
-                                        ['key' => '2', 'label' => __('client.web_images')],
-                                        ['key' => '3', 'label' => __('client.web_services')],
-                                        ['key' => '4', 'label' => 'Google My Business'],
-                                        ['key' => '5', 'label' => 'Tour Virtual'],
-                                        ['key' => '12', 'label' => __('client.rgpd_audit')],
-                                        ['key' => '11', 'label' => 'WIVI'],
-                                    ];
-
-                                    // Servicios financieros (finantial)
-                                    $finantials = [
-                                        [
-                                            'label' => __('Servicio Community'),
-                                            'keys' => array_keys($niveles),
-                                            'showNivel' => true,
-                                        ],
-                                        [
-                                            'label' => 'Microweb',
-                                            'keys' => ['149', '150'],
-                                        ],
-                                        [
-                                            'label' => 'Natural BI',
-                                            'keys' => ['139'],
-                                        ],
-                                        [
-                                            'label' => __('client.financial_services'),
-                                            'keys' => ['89', '101', '121'],
-                                        ],
-                                    ];
-                                @endphp
-
-                                <div class="d-flex justify-content-center p-md-5 ps-md-2 pe-md-2 sizeCard">
-                                    <table id="serviciosTable" class="table table-bordered table-hover w-100">
-                                        <thead class="table-primary">
-                                            <tr>
-                                                <th><select class="form-select form-select-sm"><option value="">{{ __('client.services') }}</option></select></th>
-                                                <th><select class="form-select form-select-sm"><option value="">{{ __('client.stores') }}</option></select></th>
-                                                <th>{{ __('Estado') }}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($shops as $shop)
-                                                @php
-                                                    /* campaña macro */
-                                                    $shopMacro = __('client.macro_campaigns');
-                                                    $macro = $shop->macro ?? 0; // Si no existe, 0
-                                                    $iconMacro = getIcon($macro);
-
-                                                    /* campaña micro */
-                                                    $shopMicro = __('client.micro_campaigns');
-                                                    $micro = $shop->micro ?? 0; // Si no existe, 0
-                                                    $iconMicro = getIcon($micro);
-
-                                                    /* marca Antonio Miro */
-                                                    $shopAntonioMiro = 'Antonio Miro';
-                                                    $AntonioMiro = $shop->ownProduct['ANTONIO MIRO'] ?? 0;
-                                                    $hasAntonioMiro = $AntonioMiro >= 10;
-                                                    $iconAntonioMiro = getIcon($hasAntonioMiro ? 1 : 0);
-
-                                                    /* marca Miro Jeans */
-                                                    $shopMiroJeans = 'Miro Jeans';
-                                                    $MiroJeans = $shop->ownProduct['MIROJEANS'] ?? 0;
-                                                    $hasMiroJeans = $MiroJeans >= 10;
-                                                    $iconMiroJeans = getIcon($hasMiroJeans ? 1 : 0);
-
-                                                    /* marca Be Natural / Be Happy */
-                                                    $shopBeNaturalBeHappy = 'Be Natural / Be Happy';
-                                                    $beHappy = $shop->ownProduct['BE HAPPY'] ?? 0;
-                                                    $beNatural = $shop->ownProduct['BE NATURAL'] ?? 0;
-                                                    $hasBeNaturalBeHappy = $beHappy + $beNatural >= 10;
-                                                    $iconBeNaturalBeHappy = getIcon($hasBeNaturalBeHappy ? 1 : 0);
-
-                                                    /* marca Monsine */
-                                                    $shopMonsine = 'Monsine';
-                                                    $Monsine = $shop->ownProduct['MONSINE'] ?? 0;
-                                                    $hasMonsine = $Monsine >= 10;
-                                                    $iconMonsine = getIcon($hasMonsine ? 1 : 0);
-
-                                                    /* Implementación RGPD */
-                                                    $shopRGPD = __('client.rgpd_implementation');
-                                                    $RGPD = $shop->rgpd ?? 0;
-                                                    $hasRGPD = $RGPD == 1;
-                                                    $iconRGPD = getIcon($hasRGPD ? 1 : 0);
-
-                                                    /* Cuota */
-                                                    $shopCuota = __('client.fee');
-                                                    $Cuota = $shop->cuota ?? 0;
-                                                    $iconCuota = getIcon($Cuota);
-
-                                                @endphp
-
-                                                Campaña Macro
-                                                <tr>
-                                                    <td>{{ $shopMacro }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconMacro) }}" alt="estado" width="30"
-                                                            height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Campaña Micro
-                                                <tr>
-                                                    <td>{{ $shopMicro }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconMicro) }}" alt="estado" width="30"
-                                                            height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca Antonio Miro
-                                                <tr>
-                                                    <td>{{ $shopAntonioMiro }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconAntonioMiro) }}" alt="estado"
-                                                            width="30" height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca Miro Jeans
-                                                <tr>
-                                                    <td>{{ $shopMiroJeans }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconMiroJeans) }}" alt="estado"
-                                                            width="30" height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca Be Natural / Be Happy
-                                                <tr>
-                                                    <td>{{ $shopBeNaturalBeHappy }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconBeNaturalBeHappy) }}" alt="estado"
-                                                            width="30" height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca Monsine
-                                                <tr>
-                                                    <td>{{ $shopMonsine }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconMonsine) }}" alt="estado"
-                                                            width="30" height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca RGPD
-                                                <tr>
-                                                    <td>{{ $shopRGPD }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconRGPD) }}" alt="estado" width="30"
-                                                            height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Marca Cuota
-                                                <tr>
-                                                    <td>{{ $shopCuota }}</td>
-                                                    <td>{{ $shop->nameAlias }}</td>
-                                                    <td>
-                                                        <img src="{{ asset($iconCuota) }}" alt="estado"
-                                                            width="30" height="30">
-                                                    </td>
-                                                </tr>
-
-                                                Finantial services
-                                                @foreach ($finantials as $fin)
-                                                    @php
-                                                        $activo = false;
-                                                        foreach ($fin['keys'] as $codigo) {
-                                                            if (isset($shop->finantial[$codigo])) {
-                                                                $activo = true;
-                                                                break;
-                                                            }
-                                                        }
-                                                        $icono = getIcon($activo ? 1 : 0);
-                                                    @endphp
-                                                    <tr>
-                                                        <td>
-                                                            {{ $fin['label'] }}
-                                                            Mostrar el nivel si aplica
-                                                            @if (!empty($fin['showNivel']) && $activo)
-                                                                @php
-                                                                    $nivelTextoShop = null;
-                                                                    foreach ($niveles as $codigo => $texto) {
-                                                                        if (isset($shop->finantial[$codigo])) {
-                                                                            $nivelTextoShop = $texto;
-                                                                            break;
-                                                                        }
-                                                                    }
-                                                                @endphp
-                                                                @if ($nivelTextoShop)
-                                                                    - <b>{{ $nivelTextoShop }}</b>
-                                                                @endif
-                                                            @endif
-                                                        </td>
-                                                        <td>{{ $shop->nameAlias }}</td>
-                                                        <td><img src="{{ asset($icono) }}" alt="estado"
-                                                                width="30" height="30"></td>
-                                                    </tr>
-                                                @endforeach
-
-                                                Servicios normales
-                                                @foreach ($servicios as $servicio)
-                                                    @php
-                                                        $key = $servicio['key'];
-                                                        $estado = $shop->services[$key]['status'] ?? 0;
-                                                        $icono = getIcon($estado);
-                                                    @endphp
-                                                    <tr>
-                                                        <td>{{ $servicio['label'] }}</td>
-                                                        <td>{{ $shop->nameAlias }}</td>
-                                                        <td>
-                                                            @if ($key === '1' || $key === '4')
-                                                                <a href="{{ $shop->services[$key]['url'] ?? '#' }}"
-                                                                    target="_blank">
-                                                            @endif
-                                                            <img src="{{ asset($icono) }}" alt="estado"
-                                                                width="30" height="30">
-                                                            @if ($key === '1' || $key === '4')
-                                                                </a>
-                                                            @endif
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-
-
-
-                                </div>
-
-
-
-                            </div> --}}
-
                         </div>
-
                     </div>
-                    {{-- <script>
-                        $(document).ready(function() {
-                            const table = $('#serviciosTable').DataTable({
-                                paging: false,
-                                autoWidth: false,
-                                searching: true,
-                                language: {
-                                    url: '//cdn.datatables.net/plug-ins/1.12.1/i18n/es-ES.json'
-                                },
-                                dom: 'rt<"clear">',
-                                initComplete: function() {
-                                    const api = this.api();
-
-                                    api.columns().every(function() {
-                                        const column = this;
-                                        const title = $(column.header()).text().trim();
-
-                                        // Solo columnas que tengan <select>
-                                        const select = $(column.header()).find('select.form-select-sm');
-                                        if (select.length) {
-
-                                            // Poblar el select con valores únicos
-                                            column.data().unique().sort().each(function(d) {
-                                                const text = $('<div>').html(d).text().trim();
-                                                if (!select.find('option[value="' + text + '"]')
-                                                    .length) {
-                                                    select.append('<option value="' + text + '">' +
-                                                        text + '</option>');
-                                                }
-                                            });
-
-                                            // Lógica de filtrado
-                                            select.on('change', function() {
-                                                const val = $.fn.dataTable.util.escapeRegex($(this)
-                                                .val());
-                                                column.search(val ? '^' + val + '$' : '', true, false)
-                                                    .draw();
-                                            });
-                                        }
-                                    });
-                                }
-                            });
-                        });
-                    </script> --}}
-
-
-
 
                     @if ($devolucion > 0)
                         <div class="card-profile-image mb-4">
@@ -1158,8 +799,6 @@
                         </div>
                     @endif
                 </div>
-
             </div>
-
         </div>
     @endsection

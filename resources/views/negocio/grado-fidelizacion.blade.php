@@ -3,7 +3,6 @@
 @php
     $eur = fn ($v) => number_format($v, 0, ',', '.') . ' €';
 
-    // Flecha y color según el umbral de la empresa (Nat_Sir_Config). Sin capacidad: guion.
     $grado = function ($pct) use ($umbral) {
         if ($pct === null) {
             return '<span class="text-muted">—</span>';

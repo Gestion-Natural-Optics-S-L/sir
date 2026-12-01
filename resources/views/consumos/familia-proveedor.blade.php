@@ -29,7 +29,6 @@
         </ul>
     </div>
 
-    {{-- Cabecera: proveedor, mes de cálculo y meses actualizados por tipo de cierre --}}
     <div class="card shadow mb-4">
         <div class="card-header">
             <h5 class="m-0">{{ __(['lentes' => 'client.lens_purchases', 'gafas' => 'client.frames_purchases', 'contactologia' => 'client.contact_purchases'][$familia]) }}</h5>

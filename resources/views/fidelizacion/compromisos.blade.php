@@ -42,7 +42,6 @@
                                     <td>{{ $tipos[(int) $c->Tipo] ?? '' }}</td>
                                     <td>{{ $periodos[(int) $c->Periodo] ?? '' }}</td>
                                 </tr>
-                                {{-- Observaciones debajo de su compromiso, como en el antiguo (solo si hay) --}}
                                 @if (trim((string) $c->Observacion) !== '')
                                     <tr class="fila-compromiso-fin">
                                         <td colspan="7" class="text-wrap small">

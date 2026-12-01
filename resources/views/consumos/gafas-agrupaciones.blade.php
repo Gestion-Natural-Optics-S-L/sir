@@ -31,7 +31,6 @@
             <div class="card-body">{{ __('client.no_information') }}</div>
         </div>
     @else
-        {{-- Importe por agrupación y mes del año elegido --}}
         <div class="card shadow mb-4">
             <div class="card-header">
                 <h5 class="m-0">{{ __('client.frames_invoiced_by_type') }} - {{ $year }}</h5>
@@ -73,7 +72,6 @@
             </div>
         </div>
 
-        {{-- Comparación con el año anterior hasta el mismo mes --}}
         <div class="row">
             <div class="col-lg-6">
                 <div class="card shadow mb-4">

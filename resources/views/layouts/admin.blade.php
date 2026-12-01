@@ -88,10 +88,8 @@
                     <span>{{ __('auth.dashboard') }}</span></a>
             </li>
 
-            <!-- Divider -->
             <hr class="sidebar-divider">
 
-            <!-- Nav Item - Profile -->
             <li class="nav-item {{ Nav::isRoute('profile') }}">
                 <a class="nav-link" href="{{ route('profile') }}">
                     <i class="fas fa-fw fa-user text-success"></i>
@@ -99,15 +97,6 @@
                 </a>
             </li>
 
-            <!-- Nav Item - About -->
-            {{-- <li class="nav-item {{ Nav::isRoute('about') }}">
-                <a class="nav-link" href="{{ route('about') }}">
-                    <i class="fas fa-fw fa-hands-helping text-primary"></i>
-                    <span class="text-dark">{{ __('About') }}</span>
-                </a>
-            </li> --}}
-
-            <!-- Sidebar Toggler (Sidebar) -->
             <div class="text-center d-none d-md-inline">
                 <button class="rounded-circle border-0" id="sidebarToggle"></button>
             </div>
@@ -123,35 +112,27 @@
                 $weblogin = request('weblogin');
             @endphp
             @if ($estado === true && !empty($menuCliente))
-                <!-- Divider -->
                 <hr class="sidebar-divider d-none d-md-block">
 
-                {{-- Menú del cliente: NAT_SIR_MENU + permisos del empleado (App\Services\MenuClienteService) --}}
                 @foreach ($menuCliente as $seccion)
                     @include("layouts.partials.menu-cliente-item", ["item" => $seccion, "color" => $seccion["color"]])
                 @endforeach
             @endif
 
         </ul>
-        <!-- End of Sidebar -->
 
-        <!-- Content Wrapper -->
         <div id="content-wrapper" class="d-flex flex-column">
 
-            <!-- Main Content -->
             <div id="content">
 
-                <!-- Topbar -->
                 <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
 
                     <button id="sidebarToggleTop" class="ms-2 btn btn-link d-md-none rounded-circle mr-3">
                         <i class="fa fa-bars"></i>
                     </button>
 
-                    <!-- Topbar Navbar -->
                     <ul class="navbar-nav ms-auto">
 
-                        <!-- Nav Item - Lang -->
                         <li class="nav-item dropdown no-arrow mx-1">
                             <div class="btn-group nav-link dropdown-toggle" role="group"
                                 aria-label="Selector de idioma">
@@ -166,7 +147,6 @@
 
                         <div class="topbar-divider d-none d-sm-block"></div>
 
-                        <!-- Nav Item - User Information -->
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-bs-toggle="dropdown" aria-expanded="false">
@@ -175,7 +155,6 @@
                                 <figure class="img-profile rounded-circle avatar fw-bold"
                                     data-initial="{{ Auth::user()->NAME[0] }}"></figure>
                             </a>
-                            <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-end shadow animated--grow-in"
                                 aria-labelledby="userDropdown">
                                 <a class="dropdown-item" href="{{ route('profile') }}">
@@ -190,22 +169,14 @@
                                 </a>
                             </div>
                         </li>
-
                     </ul>
-
                 </nav>
-                <!-- End of Topbar -->
 
-                <!-- Begin Page Content -->
                 <div class="container-fluid">
                     @yield('main-content')
                 </div>
-                <!-- /.container-fluid -->
-
             </div>
-            <!-- End of Main Content -->
 
-            <!-- Footer -->
             <footer class="sticky-footer bg-white">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
@@ -213,19 +184,13 @@
                     </div>
                 </div>
             </footer>
-            <!-- End of Footer -->
-
         </div>
-        <!-- End of Content Wrapper -->
-
     </div>
 
-    <!-- Scroll to Top Button-->
     <a class="scroll-to-top rounded" href="#page-top">
         <i class="fas fa-angle-up"></i>
     </a>
 
-    <!-- Logout Modal-->
     <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -251,21 +216,16 @@
         function detectarOrientacion() {
             const esVertical = window.innerHeight > window.innerWidth;
 
-            // Establecer la clase para manejar la orientación
             document.body.classList.toggle('vertical', esVertical);
             document.body.classList.toggle('horizontal', !esVertical);
-
-            // Establecer orientación en una cookie para que PHP pueda usarla
             document.cookie = `orientacion=${esVertical ? 'vertical' : 'horizontal'}; path=/;`;
 
-            // Recargar la página solo si la orientación ha cambiado
             if (localStorage.getItem('orientacionGuardada') !== (esVertical ? 'vertical' : 'horizontal')) {
                 localStorage.setItem('orientacionGuardada', esVertical ? 'vertical' : 'horizontal');
-                location.reload(); // Recarga la página
+                location.reload();
             }
         }
 
-        // Ejecutar la detección en carga y cuando cambie la orientación
         window.addEventListener('load', detectarOrientacion);
         window.addEventListener('resize', detectarOrientacion);
     </script>

@@ -8,8 +8,6 @@
             <div class="card shadow mb-4">
                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <h5 class="m-0">{{ $titulo }}</h5>
-
-                    {{-- Selector de año: los 3 últimos, como en el SIR antiguo --}}
                     <ul class="nav nav-pills">
                         @foreach ($years as $y)
                             <li class="nav-item">

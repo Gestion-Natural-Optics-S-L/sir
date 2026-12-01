@@ -20,7 +20,6 @@
     </div>
 
     @if ($tipo === 'via')
-        {{-- VIA (Cuenta back): página de la tienda dentro del SIR --}}
         <div class="card shadow mb-4">
             <div class="card-body p-0">
                 <iframe src="{{ $url }}" class="plan-amigo-iframe" title="{{ __('client.loyalty_plan') }}"></iframe>
@@ -29,7 +28,6 @@
     @elseif ($plan === null)
         <div class="alert alert-warning">{{ __('client.report_not_available') }}</div>
     @elseif ($tipo === 'natural_invierte')
-        {{-- nsl: Natural Invierte, con los datos leídos de la tienda (PlanAmigoService::naturalInvierte) --}}
         @php
             $nombreMes = fn ($m) => $m ? ucfirst(\Carbon\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('F')) : '';
         @endphp
@@ -41,7 +39,6 @@
                     </div>
                     <div class="card-body d-grid gap-2">
                         @if ($plan['saldo_url'])
-                            {{-- Como el antiguo: POST con el weblogin, abre la consulta en otra pestaña --}}
                             <form action="{{ $plan['saldo_url'] }}" method="POST" target="_blank" class="d-grid">
                                 <button type="submit" name="weblogin" value="{{ $weblogin }}" class="pa-boton-saldo">
                                     <i class="fa-solid fa-wallet"></i>
@@ -101,7 +98,6 @@
         @endphp
 
         <div class="row">
-            {{-- Tramos: el grupo del cliente resaltado --}}
             <div class="col-xl-8">
                 <div class="card shadow mb-4">
                     <div class="card-header d-flex justify-content-between align-items-center">
@@ -144,7 +140,6 @@
                 </div>
             </div>
 
-            {{-- Documentación y detalle completo --}}
             <div class="col-xl-4">
                 <div class="card shadow mb-4">
                     <div class="card-header">
@@ -170,7 +165,6 @@
             </div>
         </div>
 
-        {{-- Forma de utilizar el Plan Amigo (solo lectura) --}}
         <div class="card shadow mb-4">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="m-0">{{ __('client.friend_plan_how_to_use') }}</h5>
@@ -212,7 +206,6 @@
                 @if ($eleccion['notas'] !== '')
                     <div class="mt-3">
                         <div class="small text-muted mb-1">{{ __('client.observations') }}</div>
-                        {{-- En una sola línea: .pa-observaciones respeta los saltos de línea del texto --}}
                         <div class="pa-observaciones">{{ $eleccion['notas'] }}</div>
                     </div>
                 @endif
@@ -225,7 +218,6 @@
             </div>
         </div>
 
-        {{-- Liquidaciones: al pulsar una factura se carga con qué se ha compensado --}}
         <div class="card shadow mb-4">
             <div class="card-header">
                 <h5 class="m-0">{{ __('client.friend_plan_settlements') }}</h5>

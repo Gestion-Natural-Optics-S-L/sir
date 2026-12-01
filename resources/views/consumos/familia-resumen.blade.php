@@ -9,7 +9,6 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3 m-0 text-gray-800">{{ __(['lentes' => 'client.lens_consumption_summary', 'gafas' => 'client.frames_consumption_summary', 'contactologia' => 'client.contact_consumption_summary'][$familia]) }} <small class="text-muted">({{ $weblogin }})</small></h1>
 
-        {{-- Selector de año: los 3 últimos, como en el SIR antiguo --}}
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -77,7 +76,6 @@
         </div>
 
         @php
-            // Solo importes positivos: un abono neto no se puede pintar en un gráfico de tarta
             $grafica = collect($proveedores)
                 ->where('consumo', '>', 0)
                 ->map(fn ($p) => ['nombre' => $p['nombre'], 'consumo' => round($p['consumo'])])
