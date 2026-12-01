@@ -1305,3 +1305,412 @@ div#serviciosTable_wrapper {
     color: #fff;
     font-weight: bold;
 }
+
+/* Menú del cliente: jerarquía de opciones. Cada nivel va sangrado respecto a su madre y unido a ella
+   por una línea vertical del color de la sección (--color-seccion, de menu-cliente-item.blade.php) */
+.sidebar .menu-cli-hijos {
+    flex-wrap: nowrap;
+    margin: 0 .5rem .25rem .95rem;
+    padding-left: .4rem;
+    border-left: 2px solid var(--color-seccion);
+}
+
+/* El panel fija los enlaces a 14rem; los hijos ocupan solo el ancho que les deja la sangría
+   y los textos largos bajan de línea, para no salirse del panel */
+.sidebar .menu-cli-hijos .nav-item {
+    min-width: 0;
+}
+
+.sidebar .menu-cli-hijos .nav-item .nav-link {
+    width: 100%;
+    box-sizing: border-box;
+    padding: .3rem .5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.sidebar .menu-cli-hijos .nav-item .nav-link span {
+    display: inline;
+}
+
+.sidebar .menu-cli-nivel-2 > .nav-link span {
+    font-size: .78rem;
+}
+
+.sidebar .menu-cli-nivel-3 > .nav-link span {
+    font-size: .74rem;
+}
+
+.sidebar .menu-cli-nivel-3 > .nav-link i {
+    font-size: .7rem;
+}
+
+/* Al pasar el ratón por una opción hija se resalta un poco, para seguir la fila */
+.sidebar .menu-cli-hijos .nav-link:hover {
+    background: color-mix(in srgb, var(--color-seccion) 10%, transparent);
+    border-radius: .35rem;
+}
+
+/* Plan Fidelización: página externa (Natural Invierte / VIA) dentro del SIR */
+.plan-amigo-iframe {
+    display: block;
+    width: 100%;
+    height: 80vh;
+    min-height: 600px;
+    border: 0;
+}
+
+/* Fidelización > Compromisos: separa cada compromiso (con sus observaciones) del siguiente */
+.tabla-consumos .fila-compromiso-fin td {
+    border-bottom: 2px solid #ccc;
+}
+
+/* ===== Plan Fidelización (red): tramos, elección y liquidaciones ===== */
+.pa-badge-grupo {
+    background: #e6f6f5;
+    color: #00796f;
+    border-radius: 999px;
+    padding: .25rem .75rem;
+    font-size: .85rem;
+}
+
+.pa-tramos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+}
+
+.pa-tramo {
+    position: relative;
+    border: 1px solid #e3e6f0;
+    border-radius: .75rem;
+    padding: 1.1rem 1rem .9rem;
+    background: #fff;
+    transition: box-shadow .15s, transform .15s;
+}
+
+.pa-tramo:hover {
+    box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .08);
+    transform: translateY(-2px);
+}
+
+.pa-tramo-actual {
+    border: 2px solid #00a091;
+    background: linear-gradient(180deg, #e6f6f5 0%, #fff 70%);
+}
+
+.pa-tramo-marca {
+    position: absolute;
+    top: -.7rem;
+    right: .8rem;
+    background: #00a091;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: .15rem .6rem;
+}
+
+.pa-tramo-nombre {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: #2e3a46;
+}
+
+.pa-tramo-desde {
+    font-size: .8rem;
+    color: #858796;
+    margin-bottom: .6rem;
+}
+
+.pa-tramo-importes {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .35rem .5rem;
+    margin: 0;
+    font-size: .85rem;
+}
+
+.pa-tramo-importes dt {
+    font-weight: 400;
+    color: #5a5c69;
+}
+
+.pa-tramo-importes dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+}
+
+.pa-tramo-importes i {
+    color: #00a091;
+    width: 1rem;
+}
+
+.pa-nota {
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+    background: #f8f9fc;
+    border-left: 3px solid #36b9cc;
+    border-radius: .35rem;
+    padding: .6rem .8rem;
+    font-size: .82rem;
+    color: #5a5c69;
+}
+
+.pa-nota i {
+    color: #36b9cc;
+    margin-top: .15rem;
+}
+
+.pa-enlace {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .65rem .8rem;
+    border: 1px solid #e3e6f0;
+    border-radius: .5rem;
+    color: #2e3a46;
+    text-decoration: none;
+    transition: background .15s, border-color .15s;
+}
+
+.pa-enlace:hover {
+    background: #e6f6f5;
+    border-color: #00a091;
+    color: #00796f;
+}
+
+.pa-enlace .fa-file-pdf {
+    color: #e74a3b;
+}
+
+.pa-enlace .fa-arrow-up-right-from-square {
+    font-size: .75rem;
+    color: #b7b9cc;
+}
+
+.pa-opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.pa-opcion {
+    border: 1px solid #e3e6f0;
+    border-radius: .75rem;
+    padding: 1rem;
+}
+
+/* Si ya hay elección, la opción no elegida se atenúa */
+.pa-opciones-elegidas .pa-opcion:not(.pa-opcion-elegida) {
+    opacity: .5;
+}
+
+.pa-opcion-elegida {
+    border: 2px solid #1cc88a;
+    background: #f0fbf6;
+}
+
+.pa-opcion-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: #2e3a46;
+}
+
+.pa-check {
+    color: #1cc88a;
+    font-size: 1.3rem;
+}
+
+.pa-opcion-importe {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #00796f;
+    margin: .3rem 0 .6rem;
+}
+
+.pa-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.pa-chip {
+    border: 1px solid #d1d3e2;
+    border-radius: 999px;
+    padding: .2rem .65rem;
+    font-size: .78rem;
+    color: #858796;
+}
+
+.pa-chip-on {
+    background: #1cc88a;
+    border-color: #1cc88a;
+    color: #fff;
+    font-weight: 600;
+}
+
+.pa-observaciones {
+    background: #f8f9fc;
+    border-radius: .5rem;
+    padding: .6rem .8rem;
+    white-space: pre-line;
+}
+
+/* Tablas propias: hover suave (el antiguo salía negro al mezclar estilos) */
+.pa-tabla th {
+    background: #f8f9fc;
+    color: #5a5c69;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+.pa-tabla td {
+    vertical-align: middle;
+}
+
+.pa-tabla tbody tr.pa-liquidacion {
+    cursor: pointer;
+}
+
+.pa-tabla tbody tr.pa-liquidacion:hover > td,
+.pa-tabla tbody tr.pa-liquidacion:focus > td {
+    background: #e6f6f5;
+    color: inherit;
+}
+
+.pa-flecha {
+    color: #00a091;
+    font-size: .75rem;
+    transition: transform .15s;
+}
+
+.pa-abierta .pa-flecha {
+    transform: rotate(90deg);
+}
+
+.pa-detalle > td {
+    background: #fbfcfe;
+    padding: .5rem 1rem .75rem 2rem;
+}
+
+.pa-tabla-detalle {
+    font-size: .82rem;
+}
+
+.pa-tabla-detalle th {
+    color: #858796;
+    font-weight: 600;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+/* ===== Plan Fidelización (nsl): Natural Invierte ===== */
+.pa-boton-saldo {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 0;
+    border-radius: .5rem;
+    background: linear-gradient(135deg, #00a091 0%, #36b9cc 100%);
+    color: #fff;
+    font-weight: 700;
+    text-align: left;
+    box-shadow: 0 .25rem .6rem rgba(0, 160, 145, .25);
+    transition: box-shadow .15s, transform .15s, filter .15s;
+}
+
+/* Hover más claro (el antiguo pasaba a negro y el texto no se leía) */
+.pa-boton-saldo:hover,
+.pa-boton-saldo:focus-visible {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 .4rem 1rem rgba(0, 160, 145, .35);
+    color: #fff;
+}
+
+.pa-boton-saldo .fa-arrow-up-right-from-square {
+    font-size: .75rem;
+    opacity: .8;
+}
+
+.pa-liquidaciones-ni {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: .75rem;
+}
+
+.pa-liquidacion-ni {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .6rem .8rem;
+    border: 1px solid #e3e6f0;
+    border-radius: .6rem;
+    color: #2e3a46;
+    text-decoration: none;
+    transition: background .15s, border-color .15s, box-shadow .15s;
+}
+
+.pa-liquidacion-ni:hover {
+    background: #e6f6f5;
+    border-color: #00a091;
+    color: #00796f;
+    box-shadow: 0 .25rem .6rem rgba(0, 0, 0, .06);
+}
+
+.pa-liquidacion-ni .fa-file-pdf {
+    color: #e74a3b;
+}
+
+.pa-liquidacion-ni.disabled {
+    pointer-events: none;
+    opacity: .5;
+}
+
+.pa-mes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.8rem;
+    height: 2.8rem;
+    border-radius: .5rem;
+    background: #e6f6f5;
+    color: #00796f;
+    line-height: 1;
+}
+
+.pa-mes-num {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.pa-mes-nombre {
+    font-size: .65rem;
+    text-transform: uppercase;
+}
+
+/* Tablas de importes dentro de tarjetas sin padding (card-body p-0): margen a izquierda y
+   derecha para que la primera y la última columna no queden pegadas al borde */
+.tabla-consumos > :is(thead, tbody, tfoot) > tr > :first-child {
+    padding-left: 1rem;
+}
+
+.tabla-consumos > :is(thead, tbody, tfoot) > tr > :last-child {
+    padding-right: 1rem;
+}
+
+.tabla-consumos > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+}

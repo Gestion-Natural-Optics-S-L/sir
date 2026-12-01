@@ -9,7 +9,7 @@
     $abierto = $tieneHijos && \App\Services\MenuClienteService::contieneActual($item);
 @endphp
 
-<li class="{{ $nivel1 ? 'py-1 nav-item drop' : 'w-100 py-1 nav-item d-flex flex-column align-items-end' }}"
+<li class="{{ $nivel1 ? 'py-1 nav-item drop' : 'w-100 nav-item' }} menu-cli-nivel-{{ $item['nivel'] }}"
     style="--color-seccion: {{ $color }};">
     @if ($tieneHijos)
         <a class="{{ $nivel1 ? 'py-1 nav-link' : 'w_intern nav-link py-1' }} {{ $abierto ? 'menu-cliente-ruta' : 'collapsed' }}"
@@ -20,7 +20,8 @@
         </a>
         <div class="rounded m-0 background-toggled1 collapse {{ $abierto ? 'show' : '' }}" id="{{ $collapseId }}"
             aria-expanded="{{ $abierto ? 'true' : 'false' }}">
-            <ul class="flex-column pl-2 nav margin-toggled">
+            {{-- menu-cli-hijos: sangría + línea guía del color de la sección (new.css) --}}
+            <ul class="flex-column nav menu-cli-hijos">
                 @foreach ($item['hijos'] as $hijo)
                     @include('layouts.partials.menu-cliente-item', ['item' => $hijo, 'color' => $color])
                 @endforeach

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\NAT_BUDGETCLOSED;
 use App\Models\PROCEDURES;
-use App\Services\ConsumosLentesService;
+use App\Services\ConsumosFamiliaService;
 use App\Services\ConsumosProveedorService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -15,7 +15,8 @@ use Illuminate\Http\Request;
  *  - proveedores('consumido'): proveedor_consumido.php, misma vista con las funciones _EstaBono
  *    (menú Consumido > Proveedor, IDAJAX proveedor_consumido)
  *  - monturasPorColeccion(): monturasxcoleccion.php
- *  - lentesResumen() / lentesProveedor(): lentes/resumen.php y lentes/proveedor.php
+ *  - familiaResumen() / familiaProveedor(): lentes/ y gafas/ resumen.php y proveedor.php
+ *  - gafasAgrupaciones(): gafas/resumen_tipo.php y gafas/typoframes.php
  *  - visionGeneralFacturado(): vision_proveedor.php
  *  - visionGeneralConsumido(): vision_global_consumido.php
  */
@@ -55,30 +56,47 @@ class ConsumosController extends Controller
     }
 
     /**
-     * Lentes Oftálmicas > Resumen: consumo del año por proveedor, con gráfica.
-     * Antes consumos/lentes/resumen.php (IDAJAX cresumenlentes).
+     * Lentes Oftálmicas / Gafas > Resumen: consumo del año por proveedor, con gráfica.
+     * Antes consumos/lentes/resumen.php (cresumenlentes) y consumos/gafas/resumen.php (cresumgafas).
      */
-    public function lentesResumen(Request $request, ConsumosLentesService $service)
+    public function familiaResumen(Request $request, string $familia, ConsumosFamiliaService $service)
     {
         [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3);
         $empresa = (string) $request->query('empresa');
 
-        return view('consumos.lentes-resumen', $comun + [
-            'proveedores' => $service->resumen($weblogin, $year, $empresa),
+        return view('consumos.familia-resumen', $comun + [
+            'familia'     => $familia,
+            'proveedores' => $service->resumen($familia, $weblogin, $year, $empresa),
         ]);
     }
 
     /**
-     * Lentes Oftálmicas > una marca: consumo mes a mes frente al año anterior.
-     * Antes consumos/lentes/proveedor.php?proveedor=... (IDAJAX clentesessilor, clentesindo...).
+     * Lentes Oftálmicas / Gafas > una marca: consumo mes a mes frente al año anterior.
+     * Antes consumos/lentes/proveedor.php y consumos/gafas/proveedor.php (?proveedor=...).
      */
-    public function lentesProveedor(Request $request, string $proveedor, ConsumosLentesService $service)
+    public function familiaProveedor(Request $request, string $familia, string $proveedor, ConsumosFamiliaService $service)
     {
         [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3);
         $empresa = (string) $request->query('empresa');
 
-        return view('consumos.lentes-proveedor', $comun + [
-            'datos' => $service->proveedor($weblogin, $year, $empresa, $proveedor),
+        return view('consumos.familia-proveedor', $comun + [
+            'familia' => $familia,
+            'datos'   => $service->proveedor($familia, $weblogin, $year, $empresa, $proveedor),
+        ]);
+    }
+
+    /**
+     * Gafas > PP / MDE / MARCAS: importe por agrupación de monturas y mes frente al año anterior.
+     * Sustituye a consumos/gafas/resumen_tipo.php (cresumtipo, red) y gafas/typoframes.php
+     * (cresumentypoframes, nsl), que leían BUDGET o estaban a medio hacer.
+     */
+    public function gafasAgrupaciones(Request $request, ConsumosFamiliaService $service)
+    {
+        [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3);
+        $empresa = (string) $request->query('empresa');
+
+        return view('consumos.gafas-agrupaciones', $comun + [
+            'datos' => $service->agrupacionesGafas($weblogin, $year, $empresa),
         ]);
     }
 

@@ -44,15 +44,58 @@ return [
         'monturasxcoleccion' => 'consumos.monturas_coleccion', // monturasxcoleccion.php
 
         // Lentes Oftálmicas (antes consumos/lentes/; el proveedor es el ?proveedor= de menu.js)
-        'cresumenlentes' => 'consumos.lentes_resumen',
-        'clentesessilor' => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '103']],
-        'clentesindo'    => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1878']],
-        'clentesprats'   => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1012']],
-        'clenteshoya'    => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '359']],
-        'clentesseiko'   => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => '1651']],
-        'clentesnsl'     => ['ruta' => 'consumos.lentes_proveedor', 'params' => ['proveedor' => 'nsl']],
+        'cresumenlentes' => ['ruta' => 'consumos.familia_resumen', 'params' => ['familia' => 'lentes']],
+        'clentesessilor' => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '103']],
+        'clentesindo'    => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '1878']],
+        'clentesprats'   => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '1012']],
+        'clenteshoya'    => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '359']],
+        'clentesseiko'   => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '1651']],
+        'clentesnsl'     => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => 'nsl']],
+        // Shamir (red) no estaba en menu.js (no abría nada); 814 = SHAMIR OPTICAL ESPAÑA SL en VENDTABLE.
+        // clentesbbgr sigue sin ruta: no hay ninguna cuenta de proveedor BBGR.
+        'clentesshamir'  => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'lentes', 'proveedor' => '814']],
+
+        // Gafas (antes consumos/gafas/)
+        'cresumgafas'        => ['ruta' => 'consumos.familia_resumen', 'params' => ['familia' => 'gafas']],
+        'cresumtipo'         => 'consumos.gafas_agrupaciones', // resumen_tipo.php (red)
+        'cresumentypoframes' => 'consumos.gafas_agrupaciones', // typoframes.php (nsl)
+        'cluxottica'    => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '78']],
+        'csafilo'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '133']],
+        'cmarcolin'     => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '38']],
+        'csilhouette'   => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '375']],
+        'coptim'        => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '216']],
+        'optiwell'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '901']],
+        'coxibis'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '379']],
+        'callison'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '772']],
+        'cvisualglobal' => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '923']],
+        'cquiksilerv'   => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '326']],
+        'cmaujim'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '1549']],
+        'clotus'        => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '1551']],
+        'citaliaind'    => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '1862']],
+        'caria'         => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '15502']],
+        'cvelada'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '1864']],
+        'cderigo'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '79']],
+        'ceschembach'   => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'gafas', 'proveedor' => '909']],
+
+        // Contactología: lentes de contacto + líquidos (antes consumos/contactologia/)
+        'cresumencontac'  => ['ruta' => 'consumos.familia_resumen', 'params' => ['familia' => 'contactologia']],
+        'clccoopervision' => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '53']],
+        'clcbauch'        => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '10']],
+        'clcalcon'        => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '242']],
+        'cavizor'         => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '456']],
+        'clcJohnson'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '781']],
+        'clcmark'         => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '808']],
+        'cconoptica'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '15']],
+        'cmenicon'        => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '804']],
+        'clenticon'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '898']],
+        'ccontacnsl'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => 'nsl']],
         'vision_general_consumido' => 'consumos.vision_consumido', // vision_global_consumido.php
         'proveedor_consumido' => ['ruta' => 'consumos.proveedores', 'params' => ['origen' => 'consumido']], // proveedor_consumido.php
+
+        // Fidelización
+        'contratos'       => 'fidelizacion.contratos',   // fidelizacion/contratos.php
+        'contratodetalle' => 'fidelizacion.compromisos', // fidelizacion/detalle_contrato.php
+        'planamigo'       => 'fidelizacion.plan_amigo',  // fidelizacion/planamigo.php
 
         // Negocio
         'potencial3' => 'negocio.fidelizacion', // Grado Fidelizacion (antes webs/clientes/potencial/fidelizacion.php)
@@ -76,6 +119,25 @@ return [
         // Weblogins cuyos informes están guardados con otro weblogin
         'weblogin_alias' => [
             'rbagescastellet' => 'rcentreopticdelbages',
+        ],
+    ],
+
+    /*
+    | Plan Fidelización (fidelizacion/planamigo.php). No tiene datos propios: muestra páginas de
+    | tienda.naturaloptics.com según la empresa y el grupo estadístico del cliente
+    | (CUSTTABLE.STATISTICSGROUP).
+    */
+    'plan_amigo' => [
+        // nsl: Natural Invierte (en un iframe)
+        'natural_invierte' => 'https://tienda.naturaloptics.com/ShopNatural/web/coninvierte.php',
+        // Grupo estadístico de las ópticas VIA y su página "Cuenta back" (en un iframe)
+        'grupo_via' => '33',
+        'via'       => 'https://tienda.naturaloptics.com/viaOptica/web/cuentaback.php',
+        // Resto (red): detalle Plan Amigo, se carga dentro de la página
+        'red'       => 'https://tienda.naturaloptics.com/Redvisual/web/conplanamigo.php',
+        'pdfs'      => [
+            'Plan Amigo'          => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/Cuadro_Devengo_Plan_Amigo_2024.pdf',
+            'Protocolo Plan Amigo' => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/PROTOCOLO_PLAN_AMIGO_2024.pdf',
         ],
     ],
 

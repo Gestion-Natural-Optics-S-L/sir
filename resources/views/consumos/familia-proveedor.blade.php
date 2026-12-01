@@ -23,7 +23,7 @@
             @foreach ($years as $y)
                 <li class="nav-item">
                     <a class="nav-link {{ $y === $year ? 'active' : '' }}"
-                        href="{{ route('consumos.lentes_proveedor', ['proveedor' => $datos['cuenta']] + $params + ['year' => $y]) }}">{{ $y }}</a>
+                        href="{{ route('consumos.familia_proveedor', ['familia' => $familia, 'proveedor' => $datos['cuenta']] + $params + ['year' => $y]) }}">{{ $y }}</a>
                 </li>
             @endforeach
         </ul>
@@ -32,7 +32,7 @@
     {{-- Cabecera: proveedor, mes de cálculo y meses actualizados por tipo de cierre --}}
     <div class="card shadow mb-4">
         <div class="card-header">
-            <h5 class="m-0">{{ __('client.lens_purchases') }}</h5>
+            <h5 class="m-0">{{ __(['lentes' => 'client.lens_purchases', 'gafas' => 'client.frames_purchases', 'contactologia' => 'client.contact_purchases'][$familia]) }}</h5>
         </div>
         <div class="card-body d-flex flex-wrap justify-content-between gap-3">
             <div>
@@ -79,7 +79,7 @@
                         <table class="table table-sm m-0">
                             <tr>
                                 <td>{{ __('client.done_during_year', ['year' => $anterior]) }}<br><i class="small">{{ __('client.in_consumption_euros') }}</i></td>
-                                <td class="text-end fw-bold">{{ $eur($t['anterior']) }}</td>
+                                <td class="text-end text-nowrap fw-bold">{{ $eur($t['anterior']) }}</td>
                             </tr>
                         </table>
                     </div>
@@ -94,19 +94,19 @@
                         <table class="table table-sm m-0">
                             <tr>
                                 <td>{{ __('client.done_to_date', ['mes' => $nombreMes($mesCalculo), 'year' => $anterior]) }}</td>
-                                <td class="text-end fw-bold">{{ $eur($t['anterior_a_fecha']) }}</td>
+                                <td class="text-end text-nowrap fw-bold">{{ $eur($t['anterior_a_fecha']) }}</td>
                             </tr>
                             <tr>
                                 <td>{{ __('client.done_to_date', ['mes' => $nombreMes($mesCalculo), 'year' => $year]) }}</td>
-                                <td class="text-end fw-bold">{{ $eur($t['actual']) }}</td>
+                                <td class="text-end text-nowrap fw-bold">{{ $eur($t['actual']) }}</td>
                             </tr>
                             <tr>
                                 <td class="text-end">{{ __('client.difference_euros') }}</td>
-                                <td class="text-end fw-bold {{ $color($t['diferencia']) }}">{{ $eurSigno($t['diferencia']) }}</td>
+                                <td class="text-end text-nowrap fw-bold {{ $color($t['diferencia']) }}">{{ $eurSigno($t['diferencia']) }}</td>
                             </tr>
                             <tr>
                                 <td class="text-end">{{ __('client.difference_percent') }}</td>
-                                <td class="text-end fw-bold {{ $color($t['porcentaje']) }}">{{ $pct($t['porcentaje']) }}</td>
+                                <td class="text-end text-nowrap fw-bold {{ $color($t['porcentaje']) }}">{{ $pct($t['porcentaje']) }}</td>
                             </tr>
                         </table>
                     </div>

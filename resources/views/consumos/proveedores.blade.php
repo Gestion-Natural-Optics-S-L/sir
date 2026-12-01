@@ -1,7 +1,8 @@
 @extends('layouts.admin')
 
 @php
-    $eur = fn ($v) => round($v, 2) != 0 ? number_format($v, 2, ',', '.') . ' €' : '';
+    // round + 0 evita que salga "-0,00 €" con restos de céntimos negativos
+    $eur = fn ($v) => number_format(round($v, 2) + 0, 2, ',', '.') . ' €';
     $tituloSeccion = $origen === 'consumido' ? 'client.consumed_from_suppliers' : 'client.invoiced_to_suppliers';
 @endphp
 

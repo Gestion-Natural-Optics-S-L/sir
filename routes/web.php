@@ -52,15 +52,27 @@ Route::get('/cierre-comercial/proveedores/{origen}', 'ConsumosController@proveed
     ->name('consumos.proveedores');
 Route::get('/cierre-comercial/monturas-por-coleccion', 'ConsumosController@monturasPorColeccion')
     ->name('consumos.monturas_coleccion');
-Route::get('/cierre-comercial/lentes/resumen', 'ConsumosController@lentesResumen')
-    ->name('consumos.lentes_resumen');
-Route::get('/cierre-comercial/lentes/proveedor/{proveedor}', 'ConsumosController@lentesProveedor')
+Route::get('/cierre-comercial/gafas/agrupaciones', 'ConsumosController@gafasAgrupaciones')
+    ->name('consumos.gafas_agrupaciones');
+Route::get('/cierre-comercial/{familia}/resumen', 'ConsumosController@familiaResumen')
+    ->whereIn('familia', array_keys(App\Services\ConsumosFamiliaService::FAMILIAS))
+    ->name('consumos.familia_resumen');
+Route::get('/cierre-comercial/{familia}/proveedor/{proveedor}', 'ConsumosController@familiaProveedor')
+    ->whereIn('familia', array_keys(App\Services\ConsumosFamiliaService::FAMILIAS))
     ->where('proveedor', '[A-Za-z0-9+]{1,20}')
-    ->name('consumos.lentes_proveedor');
+    ->name('consumos.familia_proveedor');
 Route::get('/cierre-comercial/vision-general-facturado', 'ConsumosController@visionGeneralFacturado')
     ->name('consumos.vision_facturado');
 Route::get('/cierre-comercial/vision-general-consumido', 'ConsumosController@visionGeneralConsumido')
     ->name('consumos.vision_consumido');
+
+// Fidelización (antes webs/clientes/fidelizacion/)
+Route::get('/fidelizacion/contratos', 'FidelizacionController@contratos')->name('fidelizacion.contratos');
+Route::get('/fidelizacion/compromisos', 'FidelizacionController@compromisos')->name('fidelizacion.compromisos');
+Route::get('/fidelizacion/plan-amigo', 'FidelizacionController@planAmigo')->name('fidelizacion.plan_amigo');
+Route::get('/fidelizacion/plan-amigo/compensacion/{factura}', 'FidelizacionController@planAmigoCompensacion')
+    ->where('factura', '[A-Za-z0-9-]{1,30}')
+    ->name('fidelizacion.plan_amigo_compensacion');
 
 // Negocio
 Route::get('/negocio/grado-fidelizacion', 'NegocioController@gradoFidelizacion')->name('negocio.fidelizacion');

@@ -7,14 +7,14 @@
 
 @section('main-content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ __('client.lens_consumption_summary') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+        <h1 class="h3 m-0 text-gray-800">{{ __(['lentes' => 'client.lens_consumption_summary', 'gafas' => 'client.frames_consumption_summary', 'contactologia' => 'client.contact_consumption_summary'][$familia]) }} <small class="text-muted">({{ $weblogin }})</small></h1>
 
         {{-- Selector de año: los 3 últimos, como en el SIR antiguo --}}
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
                     <a class="nav-link {{ $y === $year ? 'active' : '' }}"
-                        href="{{ route('consumos.lentes_resumen', $params + ['year' => $y]) }}">{{ $y }}</a>
+                        href="{{ route('consumos.familia_resumen', ['familia' => $familia] + $params + ['year' => $y]) }}">{{ $y }}</a>
                 </li>
             @endforeach
         </ul>
