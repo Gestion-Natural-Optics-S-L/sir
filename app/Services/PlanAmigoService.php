@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -24,6 +25,18 @@ class PlanAmigoService
     ];
 
     /**
+     * Tipo de rappel que espera sp_PutAmigo según el grupo y la forma elegida.
+     * OJO: el SIR antiguo (leía rappel_importe antes de recibirlo) guardaba SIEMPRE el tipo de
+     * producto, aunque se eligiera metálico. Se mantiene igual a propósito (ver guardar()); para
+     * guardar el tipo real, usar la columna 'metalico' cuando se elija metálico.
+     */
+    public const TIPOS_RAPPEL = [
+        'PLUS'      => ['metalico' => 'Plus',     'producto' => 'PlusProduc'],
+        'ESTANDARD' => ['metalico' => 'Estandar', 'producto' => 'EstandarP'],
+        'BASIC'     => ['metalico' => 'Basic',    'producto' => 'ProBasic'],
+    ];
+
+    /**
      * @return array|null null si la tienda no responde. Si no hay datos, 'grupo_actual' es ''.
      */
     public function red(string $weblogin, int $year): ?array
@@ -35,6 +48,38 @@ class PlanAmigoService
         $html = $this->descargar($url, "plan_amigo:red:$weblogin:$year");
 
         return $html === null ? null : $this->leerPlan($html);
+    }
+
+    /**
+     * Guarda la elección del año (antes webs/clientes/fidelizacion/actualizar_plan_amigo.php).
+     * Usa la conexión sqlsrv_plan_amigo, que es solo para esto. Después se borra la caché de la
+     * página para que se vea la elección nueva.
+     *
+     * @param  array{metalico: bool, opciones: array<int, string>, notas: string}  $eleccion
+     * @return string el tipo de rappel guardado
+     */
+    public function guardar(string $weblogin, int $year, string $grupoRappel, array $eleccion): string
+    {
+        // Como el SIR antiguo: siempre el tipo de producto (ver TIPOS_RAPPEL)
+        $tipo = self::TIPOS_RAPPEL[$grupoRappel]['producto'];
+        $producto = fn (string $id) => !$eleccion['metalico'] && in_array($id, $eleccion['opciones'], true) ? 1 : 0;
+
+        DB::connection('sqlsrv_plan_amigo')->statement('EXEC sp_PutAmigo ?, ?, ?, ?, ?, ?, ?, ?, ?, ?', [
+            'red',
+            $weblogin,
+            "01.01.$year",
+            $eleccion['notas'],
+            $grupoRappel,
+            $tipo,
+            $producto('pp'),
+            $producto('lc'),
+            $producto('gestion'),
+            $producto('community'),
+        ]);
+
+        Cache::forget("plan_amigo:red:$weblogin:$year");
+
+        return $tipo;
     }
 
     /**
@@ -185,6 +230,8 @@ class PlanAmigoService
             'nota'         => $nota ? trim(preg_replace('/\s+/', ' ', $nota->textContent)) : null,
             'url_detalles' => $detalles && preg_match("#window\.open\('([^']+)'#", $detalles->nodeValue, $m)
                 ? preg_replace('#^http://#', 'https://', $m[1]) : null,
+            // PLUS / ESTANDARD / BASIC: lo necesita sp_PutAmigo al guardar
+            'grupo_rappel' => strtoupper(trim((string) $xp->query("//input[@id='rappel_group']/@value")->item(0)?->nodeValue)),
             'eleccion'     => [
                 'metalico'  => $marcada('rappel_importe'),
                 'producto'  => $marcada('rappel_producto'),

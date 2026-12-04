@@ -70,6 +70,7 @@ Route::get('/cierre-comercial/vision-general-consumido', 'ConsumosController@vis
 Route::get('/fidelizacion/contratos', 'FidelizacionController@contratos')->name('fidelizacion.contratos');
 Route::get('/fidelizacion/compromisos', 'FidelizacionController@compromisos')->name('fidelizacion.compromisos');
 Route::get('/fidelizacion/plan-amigo', 'FidelizacionController@planAmigo')->name('fidelizacion.plan_amigo');
+Route::post('/fidelizacion/plan-amigo', 'FidelizacionController@planAmigoGuardar')->name('fidelizacion.plan_amigo_guardar');
 Route::get('/fidelizacion/plan-amigo/compensacion/{factura}', 'FidelizacionController@planAmigoCompensacion')
     ->where('factura', '[A-Za-z0-9-]{1,30}')
     ->name('fidelizacion.plan_amigo_compensacion');

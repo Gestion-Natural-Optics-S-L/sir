@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PlanAmigoActualizado;
 use App\Models\NAT_CONTRATOSTABLE;
 use App\Services\PlanAmigoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Menú Fidelización del cliente (antes webs/clientes/fidelizacion/).
  *  - contratos():   contratos.php
  *  - compromisos(): detalle_contrato.php
  *  - planAmigo():   planamigo.php
+ *  - planAmigoGuardar(): actualizar_plan_amigo.php
  */
 class FidelizacionController extends Controller
 {
@@ -61,12 +65,6 @@ class FidelizacionController extends Controller
         $anioActual = (int) now()->year;
         $year = (int) $request->query('year', $anioActual);
 
-        // ACCOUNTNUM está alineado a la derecha con espacios ("      VIA032")
-        $grupoEstadistico = trim((string) DB::connection('sqlsrv_AXDB30')->table('CUSTTABLE')
-            ->where('DATAAREAID', $empresa)
-            ->whereRaw('LTRIM(ACCOUNTNUM) = ?', [$axapta])
-            ->value('STATISTICSGROUP'));
-
         $config = config('sir_menu.plan_amigo');
 
         if ($empresa === 'nsl') {
@@ -76,7 +74,7 @@ class FidelizacionController extends Controller
                 'sir' => 1, 'tipo_informe' => 'ni', 'empresa' => 'nsl',
                 'id_axapta' => $axapta, 'weblogin' => $weblogin, 'year' => $y,
             ]);
-        } elseif ($grupoEstadistico === $config['grupo_via']) {
+        } elseif ($this->esVia($empresa, $axapta)) {
             $tipo = 'via';
             $years = range($anioActual, $anioActual - 2);
             $url = fn (int $y) => $config['via'] . '?' . http_build_query([
@@ -108,6 +106,90 @@ class FidelizacionController extends Controller
             },
             'params'   => $request->only(['nombre', 'empresa', 'axapta', 'weblogin']),
         ]);
+    }
+
+    /**
+     * Guarda cómo usará el cliente el Plan Amigo del año (antes actualizar_plan_amigo.php):
+     * metálico (transferir abono en cuenta) o producto y servicios (una o varias opciones).
+     * Solo para clientes de red y mientras la tienda no marque el año como cerrado.
+     */
+    public function planAmigoGuardar(Request $request, PlanAmigoService $planAmigo)
+    {
+        $anioActual = (int) now()->year;
+        $datos = $request->validate([
+            'empresa'    => ['required', 'string', 'not_in:nsl'],
+            'weblogin'   => ['required', 'string', 'max:30'],
+            'axapta'     => ['required', 'string', 'max:30'],
+            'nombre'     => ['nullable', 'string'],
+            'year'       => ['required', 'integer', 'between:' . ($anioActual - 2) . ',' . $anioActual],
+            'forma'      => ['required', 'in:metalico,producto'],
+            'abono'      => ['exclude_unless:forma,metalico', 'accepted'],
+            'opciones'   => ['exclude_unless:forma,producto', 'required', 'array', 'min:1'],
+            'opciones.*' => ['in:' . implode(',', array_keys(PlanAmigoService::OPCIONES_PRODUCTO))],
+            'notas'      => ['nullable', 'string', 'max:1000'],
+        ], [
+            'abono.accepted'    => __('client.friend_plan_choose_transfer'),
+            'opciones.required' => __('client.friend_plan_choose_product'),
+            'opciones.min'      => __('client.friend_plan_choose_product'),
+        ]);
+
+        $weblogin = $datos['weblogin'];
+        $axapta = trim($datos['axapta']);
+        $year = (int) $datos['year'];
+        $volver = redirect()->route('fidelizacion.plan_amigo', $request->only(['nombre', 'empresa', 'axapta', 'weblogin', 'year']));
+
+        abort_if($this->esVia($datos['empresa'], $axapta), 404);
+
+        // Grupo de rappel y año cerrado, recién leídos de la tienda (sin la caché de la página)
+        Cache::forget("plan_amigo:red:$weblogin:$year");
+        $plan = $planAmigo->red($weblogin, $year);
+
+        if ($plan === null) {
+            return $volver->withInput()->with('pa_error', __('client.report_not_available'));
+        }
+        if ($plan['eleccion']['cerrado']) {
+            return $volver->with('pa_error', __('client.friend_plan_closed_error'));
+        }
+        if (!isset(PlanAmigoService::TIPOS_RAPPEL[$plan['grupo_rappel']])) {
+            return $volver->withInput()->with('pa_error', __('client.friend_plan_no_rappel_group'));
+        }
+
+        $eleccion = [
+            'metalico' => $datos['forma'] === 'metalico',
+            'opciones' => array_values(array_unique($datos['opciones'] ?? [])),
+            'notas'    => trim((string) ($datos['notas'] ?? '')),
+        ];
+
+        try {
+            $tipo = $planAmigo->guardar($weblogin, $year, $plan['grupo_rappel'], $eleccion);
+        } catch (\Throwable $e) {
+            report($e);
+            return $volver->withInput()->with('pa_error', __('client.friend_plan_save_error'));
+        }
+
+        try {
+            Mail::to(config('sir_menu.plan_amigo.avisos'))->send(new PlanAmigoActualizado(
+                $weblogin, $axapta, $year, $plan['grupo_rappel'], $tipo,
+                $eleccion['metalico'], $eleccion['opciones'], $eleccion['notas'],
+            ));
+        } catch (\Throwable $e) {
+            // La elección ya está guardada: se avisa, pero no se da por fallida
+            report($e);
+            return $volver->with('pa_ok', __('client.friend_plan_saved'))
+                ->with('pa_aviso', __('client.friend_plan_mail_failed'));
+        }
+
+        return $volver->with('pa_ok', __('client.friend_plan_saved'));
+    }
+
+    /** Ópticas VIA (grupo estadístico de CUSTTABLE): tienen su propia "Cuenta back", no Plan Amigo. */
+    private function esVia(string $empresa, string $axapta): bool
+    {
+        // ACCOUNTNUM está alineado a la derecha con espacios ("      VIA032")
+        return trim((string) DB::connection('sqlsrv_AXDB30')->table('CUSTTABLE')
+            ->where('DATAAREAID', $empresa)
+            ->whereRaw('LTRIM(ACCOUNTNUM) = ?', [$axapta])
+            ->value('STATISTICSGROUP')) === config('sir_menu.plan_amigo.grupo_via');
     }
 
     /** Detalle de una factura liquidada del Plan Amigo (se carga al pulsarla en la tabla). */

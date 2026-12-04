@@ -177,6 +177,22 @@
                 @endif
             </div>
             <div class="card-body">
+                @if (session('pa_ok'))
+                    <div class="alert alert-success"><i class="fa-solid fa-check"></i> {{ session('pa_ok') }}</div>
+                @endif
+                @if (session('pa_aviso'))
+                    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ session('pa_aviso') }}</div>
+                @endif
+                @if (session('pa_error'))
+                    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i> {{ session('pa_error') }}</div>
+                @endif
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                    </div>
+                @endif
+
+                @if ($eleccion['cerrado'])
                 <div class="pa-opciones {{ $haElegido ? 'pa-opciones-elegidas' : '' }}">
                     <div class="pa-opcion {{ $eleccion['metalico'] ? 'pa-opcion-elegida' : '' }}">
                         <div class="pa-opcion-cabecera">
@@ -209,12 +225,69 @@
                         <div class="pa-observaciones">{{ $eleccion['notas'] }}</div>
                     </div>
                 @endif
+                @else
+                    @php
+                        // Valores del formulario: lo que se acaba de enviar (si falló) o lo guardado
+                        $forma = old('forma', $eleccion['metalico'] ? 'metalico' : ($eleccion['producto'] ? 'producto' : null));
+                        $opciones = old('opciones', $eleccion['opciones']);
+                    @endphp
+                    <form method="POST" action="{{ route('fidelizacion.plan_amigo_guardar') }}" id="pa-form">
+                        @csrf
+                        @foreach ($params + ['year' => $year] as $clave => $valor)
+                            <input type="hidden" name="{{ $clave }}" value="{{ $valor }}">
+                        @endforeach
 
-                @unless ($haElegido || $eleccion['cerrado'])
-                    <p class="small text-muted mt-3 mb-0">
-                        <i class="fa-solid fa-circle-info"></i> {{ __('client.friend_plan_save_pending') }}
-                    </p>
-                @endunless
+                        <div class="pa-opciones {{ $forma ? 'pa-opciones-elegidas' : '' }}">
+                            <div class="pa-opcion {{ $forma === 'metalico' ? 'pa-opcion-elegida' : '' }}" data-forma="metalico">
+                                <label class="pa-opcion-cabecera pa-opcion-radio">
+                                    <span>
+                                        <input type="radio" name="forma" value="metalico" class="form-check-input me-1" @checked($forma === 'metalico')>
+                                        <i class="fa-solid fa-coins"></i> {{ __('client.friend_plan_cash_rebate') }}
+                                    </span>
+                                    <i class="fa-solid fa-circle-check pa-check"></i>
+                                </label>
+                                <div class="pa-opcion-importe">{{ $eur($tramoActual['metalico'] ?? null) }}</div>
+                                <div class="pa-chips">
+                                    <label class="pa-chip pa-chip-check">
+                                        <input type="checkbox" name="abono" value="1" @checked(old('abono', $eleccion['abono'] || $forma === 'metalico'))>
+                                        {{ __('client.friend_plan_transfer') }}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="pa-opcion {{ $forma === 'producto' ? 'pa-opcion-elegida' : '' }}" data-forma="producto">
+                                <label class="pa-opcion-cabecera pa-opcion-radio">
+                                    <span>
+                                        <input type="radio" name="forma" value="producto" class="form-check-input me-1" @checked($forma === 'producto')>
+                                        <i class="fa-solid fa-box-open"></i> {{ __('client.friend_plan_product_rebate') }}
+                                    </span>
+                                    <i class="fa-solid fa-circle-check pa-check"></i>
+                                </label>
+                                <div class="pa-opcion-importe">{{ $eur($tramoActual['producto'] ?? null) }}</div>
+                                <div class="pa-chips">
+                                    @foreach (\App\Services\PlanAmigoService::OPCIONES_PRODUCTO as $id => $clave)
+                                        <label class="pa-chip pa-chip-check">
+                                            <input type="checkbox" name="opciones[]" value="{{ $id }}" @checked(in_array($id, (array) $opciones, true))>
+                                            {{ __($clave) }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label for="pa-notas" class="small text-muted mb-1">{{ __('client.observations') }}</label>
+                            <textarea id="pa-notas" name="notas" rows="3" maxlength="1000" class="form-control">{{ old('notas', $eleccion['notas']) }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-primary" id="pa-guardar">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                {{ $haElegido ? __('client.friend_plan_change') : __('client.friend_plan_save') }}
+                            </button>
+                        </div>
+                    </form>
+                @endif
             </div>
         </div>
 
@@ -276,6 +349,38 @@
                     .on('keydown', function (e) {
                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar($(this)); }
                     });
+
+                // Elección: metálico o producto (nunca los dos). Las casillas de la forma no
+                // elegida se desactivan y no se envían; al elegir metálico se marca el abono.
+                var $form = $('#pa-form');
+                function pintarForma(alElegir) {
+                    var forma = $form.find('input[name="forma"]:checked').val();
+                    $form.find('.pa-opciones').toggleClass('pa-opciones-elegidas', !!forma);
+                    $form.find('.pa-opcion').each(function () {
+                        var elegida = $(this).data('forma') === forma;
+                        $(this).toggleClass('pa-opcion-elegida', elegida)
+                            .find('.pa-chip-check input').prop('disabled', !elegida);
+                    });
+                    if (alElegir && forma === 'metalico') {
+                        $form.find('input[name="abono"]').prop('checked', true);
+                    }
+                }
+                $form.on('change', 'input[name="forma"]', function () { pintarForma(true); });
+                $form.on('submit', function (e) {
+                    var forma = $form.find('input[name="forma"]:checked').val();
+                    var aviso = !forma ? @json(__('client.friend_plan_choose_option'))
+                        : forma === 'metalico' && !$form.find('input[name="abono"]').is(':checked') ? @json(__('client.friend_plan_choose_transfer'))
+                        : forma === 'producto' && !$form.find('input[name="opciones[]"]:checked').length ? @json(__('client.friend_plan_choose_product'))
+                        : null;
+                    if (aviso) {
+                        e.preventDefault();
+                        alert(aviso);
+                        return;
+                    }
+                    $('#pa-guardar').prop('disabled', true)
+                        .find('i').attr('class', 'fa-solid fa-spinner fa-spin');
+                });
+                pintarForma(false);
             });
         </script>
     @endif

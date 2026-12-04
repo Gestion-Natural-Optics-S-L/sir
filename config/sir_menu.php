@@ -135,6 +135,8 @@ return [
         'via'       => 'https://tienda.naturaloptics.com/viaOptica/web/cuentaback.php',
         // Resto (red): detalle Plan Amigo, se carga dentro de la página
         'red'       => 'https://tienda.naturaloptics.com/Redvisual/web/conplanamigo.php',
+        // Aviso por correo cada vez que un cliente guarda su elección
+        'avisos'    => ['facturacioteam@naturalopticsgroup.com', 'd.hernandez@naturalopticsgroup.com'],
         'pdfs'      => [
             'Plan Amigo'          => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/Cuadro_Devengo_Plan_Amigo_2024.pdf',
             'Protocolo Plan Amigo' => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/PROTOCOLO_PLAN_AMIGO_2024.pdf',

@@ -123,6 +123,17 @@ return [
             'prefix' => '',
         ],
 
+        // Solo para guardar la elección del Plan Amigo (EXEC sp_PutAmigo), como hacía el SIR antiguo.
+        // No usar para nada más: los datos de acceso van solo en el .env.
+        'sqlsrv_plan_amigo' => [
+            'driver' => 'sqlsrv',
+            'host' => env('PLAN_AMIGO_DB_HOST', '192.168.1.19'),
+            'database' => env('PLAN_AMIGO_DB_DATABASE', 'AXDB30'),
+            'username' => env('PLAN_AMIGO_DB_USERNAME'),
+            'password' => env('PLAN_AMIGO_DB_PASSWORD'),
+            'prefix' => '',
+        ],
+
         'sqlsrv_log' => [
             'driver' => 'sqlsrv',
             'dsn' => 'odbc:Driver={SQL Server};Server=192.168.1.19;Database=AXDB30;',

@@ -1556,6 +1556,47 @@ div#serviciosTable_wrapper {
     font-weight: 600;
 }
 
+/* Formulario de elección: opciones y casillas seleccionables */
+.pa-opcion-radio {
+    cursor: pointer;
+    margin: 0;
+}
+
+.pa-opcion-radio .pa-check {
+    visibility: hidden;
+}
+
+.pa-opcion-elegida .pa-opcion-radio .pa-check {
+    visibility: visible;
+}
+
+#pa-form .pa-opciones-elegidas .pa-opcion:not(.pa-opcion-elegida) {
+    opacity: .6;
+}
+
+.pa-chip-check {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    cursor: pointer;
+    margin: 0;
+}
+
+.pa-chip-check:has(input:checked) {
+    background: #1cc88a;
+    border-color: #1cc88a;
+    color: #fff;
+    font-weight: 600;
+}
+
+.pa-chip-check:has(input:disabled) {
+    cursor: not-allowed;
+}
+
+.pa-chip-check input {
+    accent-color: #fff;
+}
+
 .pa-observaciones {
     background: #f8f9fc;
     border-radius: .5rem;
