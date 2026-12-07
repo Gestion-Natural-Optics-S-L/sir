@@ -1351,6 +1351,38 @@ div#serviciosTable_wrapper {
     border-radius: .35rem;
 }
 
+/* Barra comprimida: los nombres largos de sección (p. ej. "ADMINISTRACIÓN") no caben en
+   6.5rem con el padding de 1rem a cada lado; se reduce el padding lateral y, si aun así
+   no cabe, se permite partir la palabra en vez de salirse de la barra */
+/* La barra anima su anchura (transition .5s) pero los enlaces cambian de ancho al instante:
+   sin esto el texto sobresale mientras la barra se expande o se comprime */
+.sidebar,
+.sidebar.toggled {
+    overflow-x: hidden !important;
+}
+
+/* Igual que el texto de la marca ("Natural Optics Group"): los enlaces ocupan el ancho
+   actual de la barra en vez de un ancho fijo (14rem / 6.5rem), así durante la animación
+   el texto se reparte en líneas y se acomoda en vez de salirse o cortarse */
+.sidebar .nav-item .nav-link,
+.sidebar.toggled .nav-item .nav-link {
+    width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+}
+
+.sidebar.toggled .nav-item .nav-link {
+    padding-left: .25rem;
+    padding-right: .25rem;
+}
+
+.sidebar.toggled .nav-item .nav-link span {
+    font-size: .6rem;
+    letter-spacing: -.01em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 /* Plan Fidelización: página externa (Natural Invierte / VIA) dentro del SIR */
 .plan-amigo-iframe {
     display: block;
