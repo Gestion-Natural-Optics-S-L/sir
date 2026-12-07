@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PROCEDURES;
+use App\Services\LineaNegocioService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
  * El antiguo leía Budget_EndSales y func_Budger (tabla BUDGET), que no tienen datos desde 2016 y
  * 2018. Ahora sale de los mismos procedimientos que el bloque de fidelidad de la vista about:
  * capacidad y realizado acumulados del año hasta el mes de cierre, por familia.
+ *
+ * Línea Negocio sustituye a webs/clientes/estadisticas/estadisticas_ventas.php (ver LineaNegocioService).
  */
 class NegocioController extends Controller
 {
@@ -58,6 +61,36 @@ class NegocioController extends Controller
             'total'    => $total,
             'umbral'   => PROCEDURES::getUmbralFidelizacion($empresa),
             'periodo'  => $periodo,
+        ]);
+    }
+
+    /** Línea Negocio: importe por línea y mes del año elegido y del anterior, con gráficas. */
+    public function lineaNegocio(Request $request, LineaNegocioService $service)
+    {
+        $weblogin = (string) $request->query('weblogin');
+        $anioActual = (int) now()->year;
+        $years = range($anioActual - 2, $anioActual);
+        $year = (int) $request->query('year', $anioActual);
+        if (!in_array($year, $years, true)) {
+            $year = $anioActual;
+        }
+
+        $locale = app()->getLocale();
+        $meses = collect(range(1, 12))
+            ->mapWithKeys(fn ($m) => [$m => mb_strtoupper(rtrim(Carbon::create(2000, $m, 1)->locale($locale)->translatedFormat('M'), '.'))])
+            ->all();
+
+        return view('negocio.linea-negocio', [
+            'weblogin' => $weblogin,
+            'year'     => $year,
+            'years'    => $years,
+            'meses'    => $meses,
+            'params'   => $request->only(['nombre', 'empresa', 'axapta', 'weblogin']),
+            'tablas'   => [
+                $year     => $service->porMeses($weblogin, $year),
+                $year - 1 => $service->porMeses($weblogin, $year - 1),
+            ],
+            'nota'     => $service->nota(),
         ]);
     }
 }

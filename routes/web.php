@@ -75,7 +75,28 @@ Route::get('/fidelizacion/plan-amigo/compensacion/{factura}', 'FidelizacionContr
     ->where('factura', '[A-Za-z0-9-]{1,30}')
     ->name('fidelizacion.plan_amigo_compensacion');
 
+// Administración (antes webs/clientes/administracion/)
+Route::prefix('administracion')->name('administracion.')->controller(App\Http\Controllers\AdministracionController::class)->group(function () {
+    Route::get('/pedidos', 'pedidos')->name('pedidos');
+    Route::get('/pedidos/lineas', 'pedidoLineas')->name('pedido_lineas');
+    Route::get('/albaranes', 'albaranes')->name('albaranes');
+    Route::get('/albaranes/lineas', 'albaranLineas')->name('albaran_lineas');
+    Route::get('/envios', 'envios')->name('envios');
+    Route::get('/facturas', 'facturas')->name('facturas');
+    Route::get('/facturas/lineas', 'facturaLineas')->name('factura_lineas');
+    Route::get('/vencimientos', 'vencimientos')->name('vencimientos');
+    Route::get('/vencimientos-ii', 'vencimientos2')->name('vencimientos2');
+    Route::get('/pendientes', 'pendientes')->name('pendientes');
+    Route::get('/reclamaciones', 'reclamaciones')->name('reclamaciones');
+    Route::get('/reclamaciones/detalle', 'reclamacionDetalle')->name('reclamacion_detalle');
+});
+
 // Negocio
 Route::get('/negocio/grado-fidelizacion', 'NegocioController@gradoFidelizacion')->name('negocio.fidelizacion');
+Route::get('/negocio/linea-negocio', 'NegocioController@lineaNegocio')->name('negocio.linea_negocio');
+
+// Estadísticas (antes webs/clientes/estadisticas/)
+Route::get('/estadisticas/cliente', 'EstadisticasController@cliente')->name('estadisticas.cliente');
+Route::get('/estadisticas/weblogin', 'EstadisticasController@weblogin')->name('estadisticas.weblogin');
 
 

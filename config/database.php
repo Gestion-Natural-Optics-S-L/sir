@@ -134,6 +134,21 @@ return [
             'prefix' => '',
         ],
 
+        // CRM (SugarCRM): reclamaciones de los clientes (antes getDatabaseConnectionSugar). Solo lectura.
+        'mysql_sugar' => [
+            'driver' => 'mysql',
+            'host' => env('SUGAR_DB_HOST', 'crm.naturaloptics.com'),
+            'port' => env('SUGAR_DB_PORT', '3306'),
+            'database' => env('SUGAR_DB_DATABASE', 'sugarcrm'),
+            'username' => env('SUGAR_DB_USERNAME'),
+            'password' => env('SUGAR_DB_PASSWORD'),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => false,
+            'options' => [PDO::ATTR_TIMEOUT => 10],
+        ],
+
         'sqlsrv_log' => [
             'driver' => 'sqlsrv',
             'dsn' => 'odbc:Driver={SQL Server};Server=192.168.1.19;Database=AXDB30;',

@@ -97,16 +97,50 @@ return [
         'contratodetalle' => 'fidelizacion.compromisos', // fidelizacion/detalle_contrato.php
         'planamigo'       => 'fidelizacion.plan_amigo',  // fidelizacion/planamigo.php
 
+        // Administración (antes webs/clientes/administracion/)
+        'pedidos'       => 'administracion.pedidos',       // pedidos.php
+        'albaranes'     => 'administracion.albaranes',     // albaranes.php
+        'envios'        => 'administracion.envios',        // envios.php
+        'facturas'      => 'administracion.facturas',      // facturas.php
+        'vencimientos'  => 'administracion.vencimientos',  // vencimientos.php
+        'vencimientos2' => 'administracion.vencimientos2', // vencimientos2.php
+        'oplinline'     => 'administracion.pendientes',    // pendientes.php
+        'reclamacli'    => 'administracion.reclamaciones', // reclamaciones.php (prt, datos del CRM)
+        // Sin ruta a propósito (en el antiguo no abrían nada):
+        //  - facturasext (prt, Facturas Vctos.): menu.js carga facturasext.php, que no existe en el servidor.
+        //  - rma, rmacrear (prt) y devoluciones (nsl): menu.js no tiene nada para ellas.
+
         // Negocio
         'potencial3' => 'negocio.fidelizacion', // Grado Fidelizacion (antes webs/clientes/potencial/fidelizacion.php)
+        'estadisventas1' => 'negocio.linea_negocio', // Linea Negocio (antes webs/clientes/estadisticas/estadisticas_ventas.php)
+
+        // Estadísticas (antes webs/clientes/estadisticas/)
+        'estadisticas'        => 'estadisticas.cliente',  // estadisticas.php (nsl, far)
+        'estadisticaweblogin' => 'estadisticas.weblogin', // estadisticas_weblogin.php (nsl)
     ],
 
     /*
     | Opciones que no se muestran aunque estén activas en NAT_SIR_MENU y haya permiso.
     |  - potencial2 (Capacidad Ventas): leía y guardaba en Budget_EndSales / BUDGET_ENDSALESPENDING,
     |    que no tienen datos validados desde 2016.
+    |  - Presupuestos (antes webs/clientes/presupuestos/, red y nsl): el último presupuesto cargado en
+    |    BUDGET es de 2018 y func_Budger() no devuelve filas desde 2019, así que en el antiguo salía
+    |    "No hay Presupuestos" (o tablas a cero en Gafas). No se migran; si se vuelven a cargar
+    |    presupuestos, las páginas y sus consultas están en clases/presupuestos_*.php del antiguo.
     */
-    'ocultos' => ['potencial2'],
+    'ocultos' => [
+        'potencial2',
+        // Presupuestos
+        'pltotales',     // lentes/vision_global.php
+        'plc',           // contactologia/lc.php
+        'pliquidos',     // contactologia/liquidos.php
+        'pgafastipo1',   // gafas/proveedor.php
+        'pgafastipo2',   // gafas/mdc.php
+        'pgafastipo3',   // gafas/me.php
+        'pgafastipo4',   // gafas/pp.php
+        'paudioglobal',  // audio/vision_global.php
+        'pcompleglobal', // complementos/vision_global.php
+    ],
 
     'informes' => [
         // Dónde están los PDFs (carpeta sir_docs del servidor nuevo)
@@ -140,6 +174,23 @@ return [
         'pdfs'      => [
             'Plan Amigo'          => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/Cuadro_Devengo_Plan_Amigo_2024.pdf',
             'Protocolo Plan Amigo' => 'https://asociados.naturalopticsgroup.com/media/documentos/intranet/AreaEconomica/PlanAmigo/PROTOCOLO_PLAN_AMIGO_2024.pdf',
+        ],
+    ],
+
+    /*
+    | Administración: enlaces a otras webs, como en el SIR antiguo.
+    */
+    'administracion' => [
+        // PDF del albarán y de la factura (?file=...&empresa=...&weblogin=...)
+        'pdf_albaran' => 'https://tienda.naturaloptics.com/economica/verAlbaran.php',
+        'pdf_factura' => 'https://tienda.naturaloptics.com/economica/verFactura.php',
+        // Formulario del CRM para reclamar un albarán. El antiguo enviaba siempre usuario=jram.
+        'reclamacion' => 'http://crm.naturaloptics.com/formulari/reclamacion.php',
+        'reclamacion_usuario' => 'jram',
+        // Seguimiento del envío según la agencia (columna DLVMODE)
+        'seguimiento' => [
+            'Chrono'  => 'https://www.correosexpress.com/chronoExtraNET/env/verEnvio.seam?s={expedicion}&cp={cp}',
+            'SENDING' => 'https://info.sending.es/fgts/pub/locserv.seam?expedicion={expedicion}',
         ],
     ],
 

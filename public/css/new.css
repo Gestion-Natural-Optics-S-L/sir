@@ -1755,3 +1755,66 @@ div#serviciosTable_wrapper {
     padding-top: .45rem;
     padding-bottom: .45rem;
 }
+
+/* ---------- Administración (pedidos, albaranes, facturas...) ---------- */
+.adm-meses {
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.adm-meses .nav-link {
+    padding: .3rem .75rem;
+}
+
+.tabla-admin tbody tr[data-detalle] {
+    cursor: pointer;
+}
+
+.adm-documento {
+    color: #009e9a;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.adm-documento .fa-chevron-right {
+    font-size: .7rem;
+    transition: transform .15s;
+}
+
+.tabla-admin tr.adm-activa > td {
+    background: #e6f6f5;
+}
+
+.tabla-admin tr.adm-activa .fa-chevron-right {
+    transform: rotate(90deg);
+}
+
+.adm-agencia {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    border: 1px solid #d1d3e2;
+    border-radius: 999px;
+    padding: .1rem .55rem;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.adm-ficha dt {
+    color: #858796;
+    font-weight: 600;
+}
+
+/* Estadísticas del cliente */
+.tabla-estadisticas th {
+    width: 22%;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.stats-tiendas {
+    max-height: 240px;
+    overflow-y: auto;
+}
+.tabla-estadisticas .text-preline {
+    white-space: pre-line;
+}
