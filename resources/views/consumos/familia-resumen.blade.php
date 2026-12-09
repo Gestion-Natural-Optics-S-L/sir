@@ -7,7 +7,7 @@
 
 @section('main-content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ __(['lentes' => 'client.lens_consumption_summary', 'gafas' => 'client.frames_consumption_summary', 'contactologia' => 'client.contact_consumption_summary'][$familia]) }} <small class="text-muted">({{ $weblogin }})</small></h1>
+        <h1 class="h3 m-0 text-gray-800">{{ __(['lentes' => 'client.lens_consumption_summary', 'gafas' => 'client.frames_consumption_summary', 'contactologia' => 'client.contact_consumption_summary', 'audio' => 'client.audio_consumption_summary'][$familia]) }} <small class="text-muted">({{ $weblogin }})</small></h1>
 
         <ul class="nav nav-pills">
             @foreach ($years as $y)

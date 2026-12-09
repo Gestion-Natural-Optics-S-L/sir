@@ -91,6 +91,16 @@ Route::prefix('administracion')->name('administracion.')->controller(App\Http\Co
     Route::get('/reclamaciones/detalle', 'reclamacionDetalle')->name('reclamacion_detalle');
 });
 
+// Gestores (antes webs/clientes/gestores/ y webs/gestores/visitas.php)
+Route::get('/gestores/visitas', 'GestoresController@visitas')->name('gestores.visitas');
+Route::get('/gestores/{vista}', 'GestoresController@show')
+    ->whereIn('vista', App\Http\Controllers\GestoresController::VISTAS)
+    ->name('gestores.show');
+
+// Avisos y Alertas (antes webs/clientes/avisos/)
+Route::get('/avisos/actuales', 'AvisosController@actuales')->name('avisos.actuales');
+Route::get('/avisos/historico', 'AvisosController@historico')->name('avisos.historico');
+
 // Negocio
 Route::get('/negocio/grado-fidelizacion', 'NegocioController@gradoFidelizacion')->name('negocio.fidelizacion');
 Route::get('/negocio/linea-negocio', 'NegocioController@lineaNegocio')->name('negocio.linea_negocio');

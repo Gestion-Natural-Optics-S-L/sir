@@ -235,6 +235,7 @@
         integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous">
     </script>
     <script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
+    <script>window.SIR_ABOUT_URL = @json(route('about'));</script>
     <script src="{{ asset('js/jquery/selectClient.js') }}"></script>
 </body>
 

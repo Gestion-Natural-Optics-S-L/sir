@@ -90,6 +90,11 @@ return [
         'clenticon'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => '898']],
         'ccontacnsl'      => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'contactologia', 'proveedor' => 'nsl']],
         'vision_general_consumido' => 'consumos.vision_consumido', // vision_global_consumido.php
+        // Audio (antes consumos/audio/, solo nsl). Beltone es de GN: cuenta 35 = GN HEARING CARE.
+        'caudioresum' => ['ruta' => 'consumos.familia_resumen', 'params' => ['familia' => 'audio']],
+        'claem'       => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'audio', 'proveedor' => '360']], // Phonak (SONOVA)
+        'coticon'     => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'audio', 'proveedor' => '586']],
+        'cbeltono'    => ['ruta' => 'consumos.familia_proveedor', 'params' => ['familia' => 'audio', 'proveedor' => '35']],
         'proveedor_consumido' => ['ruta' => 'consumos.proveedores', 'params' => ['origen' => 'consumido']], // proveedor_consumido.php
 
         // Fidelización
@@ -109,6 +114,18 @@ return [
         // Sin ruta a propósito (en el antiguo no abrían nada):
         //  - facturasext (prt, Facturas Vctos.): menu.js carga facturasext.php, que no existe en el servidor.
         //  - rma, rmacrear (prt) y devoluciones (nsl): menu.js no tiene nada para ellas.
+
+        // Gestores (antes webs/clientes/gestores/, ver GestoresService)
+        'gestores1' => ['ruta' => 'gestores.show', 'params' => ['vista' => 'info-tiendas']], // resumengestores0.php
+        'gestores2' => ['ruta' => 'gestores.show', 'params' => ['vista' => 'resumen']],      // resumengestores.php
+        'gestores3' => ['ruta' => 'gestores.show', 'params' => ['vista' => 'resumen']],      // resumengestores.php
+        'gestores'  => ['ruta' => 'gestores.show', 'params' => ['vista' => 'resumen']],      // red: sección sin hijas
+        'gestores4' => 'gestores.visitas', // Visitas Comercial (webs/gestores/visitas.php)
+
+        // Avisos y Alertas (antes webs/clientes/avisos/, ver AvisosService)
+        'avisos2' => 'avisos.actuales',  // Actuales (actuales.php), sin el botón "Leído"
+        'avisos1' => 'avisos.historico', // Histórico (historico_avisos.php mostraba albaranes; ahora todos los avisos)
+        // Sin ruta a propósito: avisos (red), la sección no tiene opciones y en el antiguo no abría nada.
 
         // Negocio
         'potencial3' => 'negocio.fidelizacion', // Grado Fidelizacion (antes webs/clientes/potencial/fidelizacion.php)
@@ -130,7 +147,9 @@ return [
     */
     'ocultos' => [
         'potencial2',
-        // Presupuestos
+        // Presupuestos: la sección entera (si solo se ocultan las páginas, sus grupos Lentes,
+        // Gafas, etc. se quedan sin hijas y salen como opciones sueltas deshabilitadas)
+        'presupuestos',  // sección (nsl y red)
         'pltotales',     // lentes/vision_global.php
         'plc',           // contactologia/lc.php
         'pliquidos',     // contactologia/liquidos.php
@@ -192,6 +211,18 @@ return [
             'Chrono'  => 'https://www.correosexpress.com/chronoExtraNET/env/verEnvio.seam?s={expedicion}&cp={cp}',
             'SENDING' => 'https://info.sending.es/fgts/pub/locserv.seam?expedicion={expedicion}',
         ],
+    ],
+
+    /*
+    | Gestores: enlaces a otras aplicaciones, como en el SIR antiguo.
+    */
+    'gestores' => [
+        // Caso del CRM ({id} = cases.id)
+        'crm_caso' => 'http://crm.naturaloptics.com/index.php?action=DetailView&module=Cases&record={id}&offset=1',
+        // Reunión (visita) del CRM ({id} = meetings.id)
+        'crm_reunion' => 'http://crm.naturaloptics.com/index.php?action=DetailView&module=Meetings&record={id}',
+        // Ficha de la cuenta en Synergy ({id} = GUID de NatShopCaracItem, va entre llaves)
+        'synergy'  => 'http://159.122.23.155/Synergy/docs/CRMAccountCard.aspx?ID={{id}}',
     ],
 
     /*

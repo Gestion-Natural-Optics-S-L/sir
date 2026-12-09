@@ -15,7 +15,8 @@ use Illuminate\Http\Request;
  *  - proveedores('consumido'): proveedor_consumido.php, misma vista con las funciones _EstaBono
  *    (menú Consumido > Proveedor, IDAJAX proveedor_consumido)
  *  - monturasPorColeccion(): monturasxcoleccion.php
- *  - familiaResumen() / familiaProveedor(): lentes/ y gafas/ resumen.php y proveedor.php
+ *  - familiaResumen() / familiaProveedor(): resumen.php y proveedor.php de lentes/, gafas/,
+ *    contactologia/ y audio/
  *  - gafasAgrupaciones(): gafas/resumen_tipo.php y gafas/typoframes.php
  *  - visionGeneralFacturado(): vision_proveedor.php
  *  - visionGeneralConsumido(): vision_global_consumido.php

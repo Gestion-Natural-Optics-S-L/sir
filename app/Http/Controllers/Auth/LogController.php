@@ -56,34 +56,39 @@ class LogController extends Controller
 
     public static function getCoordinates($ipAddress)
     {
-        if ($ipAddress == '127.0.0.1') {
-            return json_encode([
-                'ip' => $ipAddress,
-                'latitude' => '41.667584',
-                'longitude' => '0.603482',
-            ]);
-        } else {
+        // Coordenadas por defecto: IP local o sin localización (ipinfo no devuelve "loc" para
+        // IPs privadas como ::1, o si la petición falla). Nunca debe impedir el login.
+        $porDefecto = json_encode([
+            'ip' => $ipAddress,
+            'latitude' => '41.667584',
+            'longitude' => '0.603482',
+        ]);
+
+        if (in_array($ipAddress, ['127.0.0.1', '::1'], true)) {
+            return $porDefecto;
+        }
+
+        try {
             $apiKey = '9cd7c678ea3bd6';
             $apiUrl = "http://ipinfo.io/" . $ipAddress . "?token=" . $apiKey;
 
-            $client = new Client();
+            $client = new Client(['timeout' => 5]);
             $response = $client->get($apiUrl);
             $data = json_decode($response->getBody(), true);
-            if (!isset($data['loc'])) {
-                $latitude = $data['loc'] ? explode(',', $data['loc'])[0] : null;
-                $longitude = $data['loc'] ? explode(',', $data['loc'])[1] : null;
-                return json_encode([
-                    'ip' => $ipAddress,
-                    'latitude' => $latitude,
-                    'longitude' => $longitude,
-                ]);
-            } else {
-                return json_encode([
-                    'ip' => $ipAddress,
-                    'latitude' => '41.667584',
-                    'longitude' => '0.603482',
-                ]);
-            }
+        } catch (\Throwable $e) {
+            return $porDefecto;
         }
+
+        if (empty($data['loc']) || !str_contains($data['loc'], ',')) {
+            return $porDefecto;
+        }
+
+        [$latitude, $longitude] = explode(',', $data['loc'], 2);
+
+        return json_encode([
+            'ip' => $ipAddress,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+        ]);
     }
 }

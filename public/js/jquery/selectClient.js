@@ -1,19 +1,15 @@
-const baseUrl = window.location.origin;
+// URL de la ficha del cliente. La genera Laravel (route('about') en layouts/admin), así que
+// incluye la carpeta en la que esté instalada la app: / con artisan serve, /sir en WAMP y en
+// api.naturaloptics.com.
+const aboutUrl = window.SIR_ABOUT_URL || '/about';
 
 $(document).on('click', '.seleccionar-cliente', function () {
-    
-    var isSir = '';
+    const params = new URLSearchParams({
+        nombre: $(this).data('nombre'),
+        empresa: $(this).data('empresa'),
+        axapta: $(this).data('axapta'),
+        weblogin: $(this).data('weblogin'),
+    });
 
-    if( baseUrl === 'https://api.naturaloptics.com'){
-        isSir = '/sir'
-    }
-    const nombre = $(this).data('nombre');
-    const empresa = $(this).data('empresa');
-    const axapta = $(this).data('axapta');
-    const weblogin = $(this).data('weblogin');
-    // Codificamos los valores para que sean seguros en la URL
-    const url = `${isSir}/about?nombre=${encodeURIComponent(nombre)}&empresa=${encodeURIComponent(empresa)}&axapta=${encodeURIComponent(axapta)}&weblogin=${encodeURIComponent(weblogin)}`;
-    window.location.href = url; // redirige a /about con parámetros
+    window.location.href = `${aboutUrl}?${params}`; // redirige a /about con parámetros
 });
-
-

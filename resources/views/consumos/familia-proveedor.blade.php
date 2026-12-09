@@ -31,7 +31,7 @@
 
     <div class="card shadow mb-4">
         <div class="card-header">
-            <h5 class="m-0">{{ __(['lentes' => 'client.lens_purchases', 'gafas' => 'client.frames_purchases', 'contactologia' => 'client.contact_purchases'][$familia]) }}</h5>
+            <h5 class="m-0">{{ __(['lentes' => 'client.lens_purchases', 'gafas' => 'client.frames_purchases', 'contactologia' => 'client.contact_purchases', 'audio' => 'client.audio_purchases'][$familia]) }}</h5>
         </div>
         <div class="card-body d-flex flex-wrap justify-content-between gap-3">
             <div>

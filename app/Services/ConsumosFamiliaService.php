@@ -6,7 +6,8 @@ use App\Models\NAT_BUDGETCLOSED;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cierre Comercial > Lentes Oftálmicas y Gafas (antes webs/clientes/consumos/lentes/ y gafas/).
+ * Cierre Comercial > Lentes Oftálmicas, Gafas, Contactología y Audio
+ * (antes webs/clientes/consumos/lentes/, gafas/, contactologia/ y audio/).
  *
  * El SIR antiguo leía func_budger / BUDGET / func_SIR_budget_Monturas, sin datos desde
  * 2018-2019. Ahora el consumo sale de las funciones func_SIR_* vigentes (ver FAMILIAS), las
@@ -31,6 +32,8 @@ class ConsumosFamiliaService
         'gafas'         => ['funciones' => ['func_SIR_MONTURAS']],
         // Contactología = niveles 802 y 803 del SIR antiguo: lentes de contacto y líquidos
         'contactologia' => ['funciones' => ['func_SIR_LCONTACTO', 'func_SIR_LIQUIDOS'], 'nombre_vendtab' => true],
+        // Audio = audífonos (Phonak, Oticon, Beltone/GN, ...) y el D.D. de Natural (cuenta nsl)
+        'audio'         => ['funciones' => ['func_SIR_AUDIOLOGIA']],
     ];
 
     /** Tipos de cierre de Nat_BudgetClosed (NATBUDGETTYPE) y su etiqueta en la página. */
