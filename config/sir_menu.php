@@ -240,6 +240,44 @@ return [
         'clentesprats'   => '1012',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Accesos de la página de inicio (botones del index.php del SIR antiguo)
+    |--------------------------------------------------------------------------
+    | Cada empleado ve los botones que tiene en SIRMENUSEMPLEADO (MENUID) y que están activos
+    | en SIRMENUS con MENUTYPE 0. Aquí solo los que siguen funcionando (comprobado el 09/12/2026):
+    |  - Rotos, no se añaden: 18 Ratios, 34 Control Compras y 46 Teléfonos (404 en
+    |    tienda.naturaloptics.com/axapta), 38 DbXtra (404), 47 Luxottica (página no encontrada),
+    |    48 Safilo (el dominio ya no responde), 51 Intranet (403), 52 Tienda Ugo (web
+    |    deshabilitada), 41 DWH-Mega y 42 Expansión (enlaces file:// que el navegador bloquea).
+    |  - Páginas del SIR antiguo sin migrar (las tiene un solo empleado): 17 Mis Datos,
+    |    29 Calculadora, 30 Control de Tiempos, 25 Sir-Portal. 19 FAQ y 49 Diago no los tiene nadie.
+    |  - 16 Información Clientes es el buscador de clientes de esta misma página.
+    | MENUID => lista de botones: 'nombre', 'icono' (Font Awesome) y 'url' o 'presentacion'.
+    */
+    'inicio' => [
+        'accesos' => [
+            54 => [['nombre' => 'Servicios NOG', 'icono' => 'fa-display', 'presentacion' => 'servicios']],
+            55 => [
+                ['nombre' => 'Natural Audio para Ópticas', 'icono' => 'fa-ear-listen', 'presentacion' => 'audio-opticas'],
+                ['nombre' => 'Natural Audio para Centros Auditivos', 'icono' => 'fa-ear-listen', 'presentacion' => 'audio-centros'],
+            ],
+            45 => [['nombre' => 'SuiteCRM', 'icono' => 'fa-address-card', 'url' => 'https://suitecrm.naturalopticsgroup.com/']],
+            // Antes shop.naturaloptics.com, que ahora redirige aquí
+            50 => [['nombre' => 'Shop Natural', 'icono' => 'fa-cart-shopping', 'url' => 'https://asociados.naturalopticsgroup.com/']],
+            53 => [['nombre' => 'Campañas Clientes', 'icono' => 'fa-bullhorn', 'url' => 'http://php.naturaloptics.com/sugarcrmPlugins/Campanas/']],
+            43 => [['nombre' => 'E-Mail', 'icono' => 'fa-envelope', 'url' => 'https://outlook.office365.com/mail/inbox']],
+            44 => [['nombre' => 'Trello', 'icono' => 'fa-brands fa-trello', 'url' => 'https://trello.com/']],
+        ],
+
+        // Presentaciones (antes presentacion*.php del SIR antiguo, que solo incrustaban un Prezi)
+        'presentaciones' => [
+            'servicios'     => ['titulo' => 'Servicios NOG', 'prezi' => 'https://prezi.com/view/7b0ZVThnFdd6TeZrKVCP/embed'],
+            'audio-opticas' => ['titulo' => 'Natural Audio para Ópticas', 'prezi' => 'https://prezi.com/view/vxmq6N4csMQiXB19t75P/embed'],
+            'audio-centros' => ['titulo' => 'Natural Audio para Centros Auditivos', 'prezi' => 'https://prezi.com/view/fLLWPWXHnbh1aJjg8ZFl/embed'],
+        ],
+    ],
+
     // Color de cada sección (columna VALUE de NATSIRCOLORS). Resto: 'default'.
     'colores' => [
         'tile-nephritis'   => '#28a745',

@@ -34,6 +34,9 @@ Route::get('/', function () {
 Auth::routes();
 
 Route::get('/home', 'HomeController@index')->name('home');
+Route::get('/presentacion/{clave}', [HomeController::class, 'presentacion'])
+    ->whereIn('clave', array_keys(config('sir_menu.inicio.presentaciones')))
+    ->name('presentacion');
 Route::get('/datatableBuscadorCliente', [HomeController::class, 'datatableBuscadorCliente'])->name('datatableBuscadorCliente');
 
 Route::get('/profile', 'ProfileController@index')->name('profile');

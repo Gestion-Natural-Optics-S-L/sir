@@ -433,5 +433,7 @@
   "client.unread_one": "Unread",
   "client.read_one": "Read",
   "client.no_status": "No status",
-  "client.no_subject": "(No subject)"
+  "client.no_subject": "(No subject)",
+  "auth.accesos": "Shortcuts",
+  "auth.abre_nueva_pestana": "(opens in a new tab)"
 }

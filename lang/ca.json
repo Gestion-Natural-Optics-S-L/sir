@@ -433,5 +433,7 @@
   "client.unread_one": "No llegit",
   "client.read_one": "Llegit",
   "client.no_status": "Sense estat",
-  "client.no_subject": "(Sense títol)"
+  "client.no_subject": "(Sense títol)",
+  "auth.accesos": "Accessos",
+  "auth.abre_nueva_pestana": "(s’obre en una pestanya nova)"
 }

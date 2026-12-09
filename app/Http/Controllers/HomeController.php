@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EMPLTABLE;
 use App\Models\CUSTTABLE;
+use App\Services\AccesosInicioService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
@@ -66,9 +67,12 @@ class HomeController extends Controller
         ));
     }
 
-    public function index()
+    public function index(AccesosInicioService $accesos)
     {
         //dd(session()->all());
+
+        // Botones de acceso del empleado (antes los botones de index.php del SIR antiguo)
+        $this->data['accesos'] = $accesos->botones((string) Auth::user()->EMPLID);
 
         $this->detectarTipoDispositivo();
         $users = EMPLTABLE::count();
@@ -103,5 +107,14 @@ class HomeController extends Controller
                 ->make(true);
         }
         $this->detectarTipoDispositivo();
+    }
+
+    /**
+     * Presentación (antes presentacion.php, presentacion_audio.php y presentacion_audio_2.php del
+     * SIR antiguo): una página con el Prezi incrustado. Ver config sir_menu.inicio.presentaciones.
+     */
+    public function presentacion(string $clave)
+    {
+        return view('presentacion', config("sir_menu.inicio.presentaciones.$clave"));
     }
 }
