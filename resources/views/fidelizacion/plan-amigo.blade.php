@@ -352,14 +352,18 @@
 
                 // Elección: metálico o producto (nunca los dos). Las casillas de la forma no
                 // elegida se desactivan y no se envían; al elegir metálico se marca el abono.
+                // Al cambiar de forma se desmarcan las casillas de la otra, para no confundir.
                 var $form = $('#pa-form');
                 function pintarForma(alElegir) {
                     var forma = $form.find('input[name="forma"]:checked').val();
                     $form.find('.pa-opciones').toggleClass('pa-opciones-elegidas', !!forma);
                     $form.find('.pa-opcion').each(function () {
                         var elegida = $(this).data('forma') === forma;
-                        $(this).toggleClass('pa-opcion-elegida', elegida)
+                        var $casillas = $(this).toggleClass('pa-opcion-elegida', elegida)
                             .find('.pa-chip-check input').prop('disabled', !elegida);
+                        if (alElegir && !elegida) {
+                            $casillas.prop('checked', false);
+                        }
                     });
                     if (alElegir && forma === 'metalico') {
                         $form.find('input[name="abono"]').prop('checked', true);
