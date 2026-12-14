@@ -163,7 +163,7 @@ return [
 
     'informes' => [
         // Dónde están los PDFs (carpeta sir_docs del servidor nuevo)
-        'docs_url' => env('SIR_DOCS_URL', 'http://192.168.1.18/sir_docs'),
+        'docs_url' => env('SIR_DOCS_URL', 'https://api.naturaloptics.com/sir_docs'),
 
         // Tipos que enlazan al PDF original (DOCNAME) en vez del codificado
         // (en el antiguo los servía informesfidelizajoan.php)

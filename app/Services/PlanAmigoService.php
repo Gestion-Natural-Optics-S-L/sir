@@ -102,7 +102,7 @@ class PlanAmigoService
         }
 
         $xp = $this->xpath($html);
-        $https = fn (?string $u) => $u ? preg_replace('#^http://#', 'https://', trim($u)) : null;
+        $https = fn (?string $u) => $u ? $this->rutaDocs(preg_replace('#^http://#', 'https://', trim($u))) : null;
 
         // Tabla "Nombre del documento": nombre en la primera celda y el PDF en el enlace
         $documentos = [];
@@ -260,6 +260,18 @@ class PlanAmigoService
 
             return $respuesta->successful() ? $respuesta->body() : null;
         }) ?: null;
+    }
+
+    /**
+     * La tienda sigue enlazando los PDFs a su propia carpeta sir_docs
+     * (https://tienda.naturaloptics.com/sir_docs/...): se cambian por la del servidor nuevo
+     * (sir_menu.informes.docs_url).
+     */
+    private function rutaDocs(string $url): string
+    {
+        $base = rtrim(config('sir_menu.informes.docs_url'), '/');
+
+        return preg_replace('#^https?://[^/]+/sir_docs(?=/|$)#i', $base, $url);
     }
 
     private function xpath(string $html): DOMXPath
