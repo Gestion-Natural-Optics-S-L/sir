@@ -1850,3 +1850,14 @@ div#serviciosTable_wrapper {
 .tabla-estadisticas .text-preline {
     white-space: pre-line;
 }
+/* Gráfica que rellena el alto libre de la tarjeta (las dos columnas quedan igual de altas) */
+.stats-grafica-flexible {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 260px;
+}
+.stats-grafica-flexible canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}

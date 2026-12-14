@@ -19,8 +19,8 @@
 
     <div class="row">
         {{-- Ficha de la cuenta --}}
-        <div class="col-lg-6">
-            <div class="card shadow mb-4">
+        <div class="col-lg-6 d-flex flex-column">
+            <div class="card shadow mb-4 flex-fill">
                 <div class="card-header">
                     <h5 class="m-0">
                         {{ __('client.stats_client_data') }}
@@ -83,14 +83,15 @@
             </div>
         </div>
 
-        <div class="col-lg-6">
+        <div class="col-lg-6 d-flex flex-column">
             @if ($agrupacion)
                 {{-- Totales de todas las tiendas del weblogin --}}
-                <div class="card shadow mb-4">
+                <div class="card shadow mb-4 flex-fill">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.stats_group_totals', ['weblogin' => $weblogin]) }}</h5>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
+                        <div>
                         <h6>{{ __('client.stats_group_stores') }}</h6>
                         @if (empty($agrupacion['tiendas']))
                             <p>{{ __('client.no_information') }}</p>
@@ -114,25 +115,31 @@
                         @php $graficas['facturacion-agrupacion'] = $agrupacion['facturacion']; @endphp
 
                         <h6 class="mt-4">{{ __('client.stats_group_evolution') }}</h6>
+                        </div>
                         @if (empty($agrupacion['evolucion']))
                             <p class="m-0">{{ __('client.no_information') }}</p>
                         @else
-                            <canvas id="grafica-evolucion-agrupacion" height="220"></canvas>
+                            {{-- La gráfica ocupa el alto que sobra para igualar la tarjeta de la izquierda --}}
+                            <div class="stats-grafica-flexible">
+                                <canvas id="grafica-evolucion-agrupacion"></canvas>
+                            </div>
                             @php $graficas['evolucion-agrupacion'] = collect($agrupacion['evolucion'])->pluck('importe', 'etiqueta')->all(); @endphp
                         @endif
                     </div>
                 </div>
             @else
                 {{-- Evolución mensual de la cuenta --}}
-                <div class="card shadow mb-4">
+                <div class="card shadow mb-4 flex-fill">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.stats_evolution') }}</h5>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         @if (empty($evolucion))
                             <p class="m-0">{{ __('client.no_information') }}</p>
                         @else
-                            <canvas id="grafica-evolucion-cuenta" height="260"></canvas>
+                            <div class="stats-grafica-flexible">
+                                <canvas id="grafica-evolucion-cuenta"></canvas>
+                            </div>
                             @php $graficas['evolucion-cuenta'] = collect($evolucion)->pluck('importe', 'etiqueta')->all(); @endphp
                         @endif
                     </div>
@@ -157,6 +164,8 @@
                 if (!lienzo) {
                     return;
                 }
+                // Las gráficas de evolución se estiran al alto de su contenedor
+                var flexible = lienzo.parentNode.classList.contains('stats-grafica-flexible');
                 new Chart(lienzo, {
                     type: 'bar',
                     data: {
@@ -164,6 +173,7 @@
                         datasets: [{ label: '{{ __('client.stats_amount') }}', data: graficas[id].valores, backgroundColor: '#00a091' }]
                     },
                     options: {
+                        maintainAspectRatio: !flexible,
                         legend: { display: false },
                         scales: { yAxes: [{ ticks: { beginAtZero: true, callback: euros } }] },
                         tooltips: { callbacks: { label: function (item) { return euros(item.yLabel); } } }
