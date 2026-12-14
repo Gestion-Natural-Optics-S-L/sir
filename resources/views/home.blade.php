@@ -128,7 +128,10 @@
                         columns: [{
                                 data: 'WEBLOGIN',
                                 render: function(data, type, row) {
-                                    //console.log(row);
+                                    // Para buscar/ordenar se usa el weblogin; el botón solo se pinta en pantalla
+                                    if (type !== 'display') {
+                                        return data;
+                                    }
                                     return `<button class="w-100 btn btn-primary btn-sm seleccionar-cliente" data-id="seleccionar_cliente" data-empresa="${row['EMPRESA']}" data-nombre="${row['NOMBRE']}" data-axapta="${row['AXAPTA']}" data-weblogin="${row['WEBLOGIN']}" >SELECCIONAR</button>`
                                 }
                             },
