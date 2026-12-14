@@ -267,7 +267,6 @@ return [
             50 => [['nombre' => 'Shop Natural', 'icono' => 'fa-cart-shopping', 'url' => 'https://asociados.naturalopticsgroup.com/']],
             53 => [['nombre' => 'Campañas Clientes', 'icono' => 'fa-bullhorn', 'url' => 'http://php.naturaloptics.com/sugarcrmPlugins/Campanas/']],
             43 => [['nombre' => 'E-Mail', 'icono' => 'fa-envelope', 'url' => 'https://outlook.office365.com/mail/inbox']],
-            44 => [['nombre' => 'Trello', 'icono' => 'fa-brands fa-trello', 'url' => 'https://trello.com/']],
         ],
 
         // Presentaciones (antes presentacion*.php del SIR antiguo, que solo incrustaban un Prezi)
