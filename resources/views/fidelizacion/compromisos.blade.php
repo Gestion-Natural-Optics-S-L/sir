@@ -10,9 +10,11 @@
     ];
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('client.commitments_with', ['weblogin' => $weblogin]) }}</h1>
+@section('cabecera')
+    {{ __('client.commitments_with', ['weblogin' => $weblogin]) }}
+@endsection
 
+@section('main-content')
     <div class="card shadow mb-4">
         <div class="card-body p-0">
             @if (empty($compromisos))

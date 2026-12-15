@@ -8,9 +8,11 @@
         : '<span class="' . $signo($v) . '">' . number_format($v, 1, ',', '.') . ' %</span>';
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('client.global_consumption_view') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.global_consumption_view') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="card shadow mb-4">
         <div class="card-header">
             <h5 class="m-0">{{ __('client.data_until', ['periodo' => $mes . ' ' . $year]) }}</h5>

@@ -8,9 +8,11 @@
     ];
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('client.customer_contracts') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.customer_contracts') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="row">
         @foreach ($bloques as $clave => $contratos)
             <div class="col-lg-4">

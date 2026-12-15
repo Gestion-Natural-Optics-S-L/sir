@@ -14,9 +14,11 @@
     };
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('client.loyalty_degree') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.loyalty_degree') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="row justify-content-center">
         <div class="col-lg-10 w-100">
             <div class="card shadow mb-4">

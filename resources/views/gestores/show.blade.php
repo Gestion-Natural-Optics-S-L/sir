@@ -14,12 +14,12 @@
     ];
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">
-        {{ __($vista === 'info-tiendas' ? 'client.store_info' : 'client.manager_info') }}
-        <small class="text-muted">({{ $weblogin }})</small>
-    </h1>
+@section('cabecera')
+    {{ __($vista === 'info-tiendas' ? 'client.store_info' : 'client.manager_info') }}
+    <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="row">
         {{-- Datos de la cuenta: rutas y gestiones de seguimiento --}}
         <div class="col-lg-6 mb-4">

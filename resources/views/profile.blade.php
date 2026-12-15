@@ -1,8 +1,10 @@
 @extends('layouts.admin')
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('auth.profile') }}</h1>
+@section('cabecera')
+    {{ __('auth.profile') }}
+@endsection
 
+@section('main-content')
     @if (session('success'))
         <div class="alert alert-success border-start-success alert-dismissible fade show" role="alert">
             {{ session('success') }}

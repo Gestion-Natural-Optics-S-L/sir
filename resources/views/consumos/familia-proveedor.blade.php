@@ -12,13 +12,13 @@
     $anterior = $year - 1;
 @endphp
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">
-            {{ __('client.supplier_consumption') }} {{ mb_strtoupper($datos['nombre']) }}
-            <small class="text-muted">({{ $weblogin }})</small>
-        </h1>
+@section('cabecera')
+    {{ __('client.supplier_consumption') }} {{ mb_strtoupper($datos['nombre']) }}
+    <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('filtros')
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -28,7 +28,9 @@
             @endforeach
         </ul>
     </div>
+@endsection
 
+@section('main-content')
     <div class="card shadow mb-4">
         <div class="card-header">
             <h5 class="m-0">{{ __(['lentes' => 'client.lens_purchases', 'gafas' => 'client.frames_purchases', 'contactologia' => 'client.contact_purchases', 'audio' => 'client.audio_purchases'][$familia]) }}</h5>
@@ -69,7 +71,17 @@
         </div>
     @else
         <div class="row">
-            <div class="col-lg-6">
+            {{-- En móvil, la gráfica y el resumen van antes que el detalle por meses --}}
+            <div class="col-lg-5 order-lg-2">
+                <div class="card shadow mb-4">
+                    <div class="card-header">
+                        <h5 class="m-0">{{ __('client.evolution_chart') }}</h5>
+                        <small>{{ __('client.in_consumption_euros') }}</small>
+                    </div>
+                    <div class="card-body grafica-fija">
+                        <canvas id="grafica-lentes-proveedor"></canvas>
+                    </div>
+                </div>
                 <div class="card shadow mb-4">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.annual_consumption') }}</h5>
@@ -83,8 +95,6 @@
                         </table>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-6">
                 <div class="card shadow mb-4">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.valuation_to_date') }} ({{ $nombreMes($mesCalculo) }})</h5>
@@ -111,21 +121,7 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                    <div class="card-header">
-                        <h5 class="m-0">{{ __('client.evolution_chart') }}</h5>
-                        <small>{{ __('client.in_consumption_euros') }}</small>
-                    </div>
-                    <div class="card-body">
-                        <canvas id="grafica-lentes-proveedor" height="260"></canvas>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
+            <div class="col-lg-7 order-lg-1">
                 <div class="card shadow mb-4">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.evolution_details') }}</h5>
@@ -182,40 +178,17 @@
             </div>
         </div>
 
-        <script>
-            (function () {
-                var meses = @json(collect(range(1, 12))->map(fn ($m) => $nombreMes($m)));
-                var filas = @json(array_values($datos['meses']));
-
-                new Chart(document.getElementById('grafica-lentes-proveedor'), {
-                    type: 'bar',
-                    data: {
-                        labels: meses,
-                        datasets: [{
-                            label: @json(__('client.consumption') . ' ' . $year),
-                            backgroundColor: '#00a091',
-                            data: filas.map(function (f) { return Math.round(f.actual); })
-                        }, {
-                            label: @json(__('client.consumption') . ' ' . $anterior),
-                            backgroundColor: '#b7b9cc',
-                            data: filas.map(function (f) { return Math.round(f.anterior); })
-                        }]
-                    },
-                    options: {
-                        scales: {
-                            xAxes: [{ ticks: { autoSkip: false, maxRotation: 45, minRotation: 45 } }],
-                            yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return v.toLocaleString('es-ES') + ' €'; } } }]
-                        },
-                        tooltips: {
-                            callbacks: {
-                                label: function (item, data) {
-                                    return data.datasets[item.datasetIndex].label + ': ' + item.yLabel.toLocaleString('es-ES') + ' €';
-                                }
-                            }
-                        }
-                    }
-                });
-            })();
-        </script>
+        @php
+            $filas = array_values($datos['meses']);
+            $grafica = [
+                'etiquetas' => array_map(fn ($m) => ucfirst(rtrim(\Carbon\Carbon::create(2000, $m, 1)->locale($locale)->translatedFormat('M'), '.')), range(1, 12)),
+                // Los meses sin cerrar y sin consumo quedan vacíos, no como una caída a 0
+                'actual'    => array_map(fn ($f) => $f['diferencia'] === null && round($f['actual']) == 0 ? null : round($f['actual']), $filas),
+                'anterior'  => array_map(fn ($f) => round($f['anterior']), $filas),
+                'nombreActual'   => (string) $year,
+                'nombreAnterior' => (string) $anterior,
+            ];
+        @endphp
+        <script>SirGraficas.comparar('grafica-lentes-proveedor', @json($grafica));</script>
     @endif
 @endsection

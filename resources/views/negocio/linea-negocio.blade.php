@@ -6,10 +6,12 @@
     $html = fn ($t) => strip_tags((string) $t, '<b><i><br>');
 @endphp
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ __('client.business_line') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.business_line') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('filtros')
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -19,7 +21,9 @@
             @endforeach
         </ul>
     </div>
+@endsection
 
+@section('main-content')
     @foreach ($tablas as $anio => $lineas)
         <div class="card shadow mb-4">
             <div class="card-header">
@@ -84,66 +88,31 @@
         </div>
     @endif
 
-    <div class="row">
-        @foreach (array_reverse($tablas, true) as $anio => $lineas)
-            <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                    <div class="card-header">
-                        <h5 class="m-0">{{ __('client.business_line_chart') }} {{ $anio }}</h5>
-                    </div>
-                    <div class="card-body">
-                        @if (empty($lineas))
-                            <p class="m-0">{{ __('client.no_information') }}</p>
-                        @else
-                            <canvas id="grafica-linea-negocio-{{ $anio }}" height="260"></canvas>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
-
     @php
-        $graficas = collect($tablas)
-            ->map(fn ($lineas) => collect($lineas)
-                ->filter(fn ($l) => $l['total'] > 0)
-                ->map(fn ($l, $clave) => ['nombre' => __("client.business_line_$clave"), 'importe' => round($l['total'])])
-                ->values())
-            ->filter(fn ($datos) => $datos->isNotEmpty());
+        // Los dos años se comparan hasta el mismo mes: con el año en curso, hasta el último mes completo
+        $anterior = $year - 1;
+        $hastaMes = $year === now()->year ? max(1, now()->month - 1) : 12;
+        $aFecha = fn ($anio, $clave) => round(array_sum(array_slice($tablas[$anio][$clave]['meses'] ?? [], 0, $hastaMes)));
+        $claves = array_keys($tablas[$year] + $tablas[$anterior]);
+        $grafica = [
+            'etiquetas' => array_map(fn ($c) => __("client.business_line_$c"), $claves),
+            'actual'    => array_map(fn ($c) => $aFecha($year, $c), $claves),
+            'anterior'  => array_map(fn ($c) => $aFecha($anterior, $c), $claves),
+            'nombreActual'   => (string) $year,
+            'nombreAnterior' => (string) $anterior,
+        ];
+        $nombreHastaMes = \Carbon\Carbon::create(2000, $hastaMes, 1)->locale(app()->getLocale())->translatedFormat('F');
     @endphp
-    <script>
-        (function () {
-            var graficas = {!! $graficas->toJson() !!};
-            var colores = ['#00a091', '#4e73df', '#f6c23e', '#e74a3b', '#36b9cc'];
-
-            Object.keys(graficas).forEach(function (anio) {
-                var datos = graficas[anio];
-                var lienzo = document.getElementById('grafica-linea-negocio-' + anio);
-                if (!lienzo) {
-                    return;
-                }
-                new Chart(lienzo, {
-                    type: 'pie',
-                    data: {
-                        labels: datos.map(function (d) { return d.nombre; }),
-                        datasets: [{
-                            data: datos.map(function (d) { return d.importe; }),
-                            backgroundColor: datos.map(function (d, i) { return colores[i % colores.length]; })
-                        }]
-                    },
-                    options: {
-                        legend: { position: 'bottom' },
-                        tooltips: {
-                            callbacks: {
-                                label: function (item, data) {
-                                    return data.labels[item.index] + ': ' +
-                                        data.datasets[0].data[item.index].toLocaleString('es-ES') + ' €';
-                                }
-                            }
-                        }
-                    }
-                });
-            });
-        })();
-    </script>
+    @if (!empty($claves))
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="m-0">{{ __('client.business_line_chart') }} {{ $year }} / {{ $anterior }}</h5>
+                <small>{{ __('client.months_compared', ['mes' => $nombreHastaMes]) }}</small>
+            </div>
+            <div class="card-body grafica-fija">
+                <canvas id="grafica-linea-negocio"></canvas>
+            </div>
+        </div>
+        <script>SirGraficas.comparar('grafica-linea-negocio', @json($grafica));</script>
+    @endif
 @endsection

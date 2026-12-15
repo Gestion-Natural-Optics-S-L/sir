@@ -53,6 +53,8 @@
     <script src="https://cdn.datatables.net/datetime/1.1.2/js/dataTables.dateTime.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/3.0.1/js.cookie.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.js"></script>
+    <script>window.SIR_TEXTOS = { diferencia: @json(__('client.difference')) };</script>
+    <script src="{{ asset('js/graficas.js') }}"></script>
     <script src="https://cdn.datatables.net/plug-ins/1.12.1/dataRender/datetime.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.7.2/min/dropzone.min.js"></script>
@@ -66,8 +68,11 @@
 
     <!-- Page Wrapper -->
     <div id="wrapper">
-        <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+        {{-- Sidebar: menú del cliente seleccionado (ver AppServiceProvider) o, en el inicio, los accesos del
+             empleado (ver HomeController). Sin ninguno de los dos no se muestra --}}
+        @php $hayBarra = !empty($menuCliente) || !empty($accesos); @endphp
+        @if ($hayBarra)
+        <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
 
             <!-- Sidebar - Brand -->
             <a class="sidebar-brand d-flex align-items-center justify-content-center text-dark"
@@ -79,57 +84,48 @@
             </a>
 
             <!-- Divider -->
-            <hr class="sidebar-divider my-0">
-
-            <!-- Nav Item - Dashboard -->
-            <li class="nav-item {{ Nav::isRoute('home') }}">
-                <a class="nav-link text-dark" href="{{ route('home') }}">
-                    <i class="fa-solid fa-house text-primary"></i>
-                    <span>{{ __('auth.dashboard') }}</span></a>
-            </li>
-
             <hr class="sidebar-divider">
 
-            <li class="nav-item {{ Nav::isRoute('profile') }}">
-                <a class="nav-link" href="{{ route('profile') }}">
-                    <i class="fas fa-fw fa-user text-success"></i>
-                    <span class="text-dark">{{ __('auth.profile') }}</span>
-                </a>
-            </li>
+            @foreach ($menuCliente as $seccion)
+                @include("layouts.partials.menu-cliente-item", ["item" => $seccion])
+            @endforeach
 
-            <div class="text-center d-none d-md-inline">
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
-
-            @php
-                $estado = request()->has('nombre') && !empty(request()->get('nombre')) ? true : false;
-                $usuario = session()->get('usuario');
-                $emplid = $usuario['EMPLID'];
-                $nombre = $usuario['NAME'];
-                $dimension = $usuario['DIMENSION'];
-                $perfil = $usuario['PBAUSERPROFILE'];
-                $empresa = request('empresa');
-                $weblogin = request('weblogin');
-            @endphp
-            @if ($estado === true && !empty($menuCliente))
-                <hr class="sidebar-divider d-none d-md-block">
-
-                @foreach ($menuCliente as $seccion)
-                    @include("layouts.partials.menu-cliente-item", ["item" => $seccion, "color" => $seccion["color"]])
+            @if (!empty($accesos))
+                <li class="sidebar-heading">{{ __('auth.accesos') }}</li>
+                @foreach ($accesos as $acceso)
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ $acceso['url'] }}" target="_blank" rel="noopener">
+                            <i class="{{ $acceso['icono'] }} fa-fw"></i>
+                            <span>{{ $acceso['nombre'] }}@if ($acceso['externo'])<span class="visually-hidden"> {{ __('auth.abre_nueva_pestana') }}</span>@endif</span>
+                        </a>
+                    </li>
                 @endforeach
             @endif
 
         </ul>
+        @endif
 
         <div id="content-wrapper" class="d-flex flex-column">
 
             <div id="content">
 
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 shadow">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-3">
 
-                    <button id="sidebarToggleTop" class="ms-2 btn btn-link d-md-none rounded-circle mr-3">
-                        <i class="fa fa-bars"></i>
+                    @if ($hayBarra)
+                    <button type="button" id="sidebarToggleTop" class="ms-3" aria-controls="accordionSidebar"
+                        aria-label="{{ __('auth.toggle_menu') }}" title="{{ __('auth.toggle_menu') }}">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
+                    @else
+                    <a class="topbar-brand ms-3" href="{{ url('/home') }}">
+                        <img src="{{ asset('assets/icon/sir_black.png') }}" alt="{{ __('auth.dashboard') }}">
+                        <span class="d-none d-md-inline">Natural Optics Group</span>
+                    </a>
+                    @endif
+
+                    @hasSection('cabecera')
+                        <h1 class="topbar-titulo">@yield('cabecera')</h1>
+                    @endif
 
                     <ul class="navbar-nav ms-auto">
 
@@ -173,6 +169,7 @@
                 </nav>
 
                 <div class="container-fluid">
+                    @yield('filtros')
                     @yield('main-content')
                 </div>
             </div>

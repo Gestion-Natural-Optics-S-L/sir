@@ -12,10 +12,12 @@
     $total = $datos['total'];
 @endphp
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ __('client.frames_by_type') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.frames_by_type') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('filtros')
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -25,7 +27,9 @@
             @endforeach
         </ul>
     </div>
+@endsection
 
+@section('main-content')
     @if (empty($filas))
         <div class="card shadow mb-4">
             <div class="card-body">{{ __('client.no_information') }}</div>
@@ -73,7 +77,7 @@
         </div>
 
         <div class="row">
-            <div class="col-lg-6">
+            <div class="col-lg-7">
                 <div class="card shadow mb-4">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.valuation_to_date') }} ({{ $nombreMesCalculo }})</h5>
@@ -116,14 +120,14 @@
                     </div>
                 </div>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-5">
                 <div class="card shadow mb-4">
                     <div class="card-header">
                         <h5 class="m-0">{{ __('client.evolution_chart') }}</h5>
                         <small>{{ __('client.months_compared', ['mes' => $nombreMesCalculo]) }}</small>
                     </div>
-                    <div class="card-body">
-                        <canvas id="grafica-gafas-agrupaciones" height="260"></canvas>
+                    <div class="card-body grafica-fija">
+                        <canvas id="grafica-gafas-agrupaciones"></canvas>
                     </div>
                 </div>
             </div>
@@ -131,40 +135,13 @@
 
         @php
             $grafica = [
-                'labels'   => array_column($filas, 'nombre'),
+                'etiquetas' => array_column($filas, 'nombre'),
                 'actual'   => array_map(fn ($f) => round($f['a_fecha']), $filas),
                 'anterior' => array_map(fn ($f) => round($f['anterior_a_fecha']), $filas),
-                'etiquetaActual'   => (string) $year,
-                'etiquetaAnterior' => (string) $anterior,
+                'nombreActual'   => (string) $year,
+                'nombreAnterior' => (string) $anterior,
             ];
         @endphp
-        <script>
-            (function () {
-                var g = {!! json_encode($grafica, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!};
-
-                new Chart(document.getElementById('grafica-gafas-agrupaciones'), {
-                    type: 'bar',
-                    data: {
-                        labels: g.labels,
-                        datasets: [
-                            { label: g.etiquetaActual, backgroundColor: '#00a091', data: g.actual },
-                            { label: g.etiquetaAnterior, backgroundColor: '#b7b9cc', data: g.anterior }
-                        ]
-                    },
-                    options: {
-                        scales: {
-                            yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return v.toLocaleString('es-ES') + ' €'; } } }]
-                        },
-                        tooltips: {
-                            callbacks: {
-                                label: function (item, data) {
-                                    return data.datasets[item.datasetIndex].label + ': ' + item.yLabel.toLocaleString('es-ES') + ' €';
-                                }
-                            }
-                        }
-                    }
-                });
-            })();
-        </script>
+        <script>SirGraficas.comparar('grafica-gafas-agrupaciones', @json($grafica));</script>
     @endif
 @endsection

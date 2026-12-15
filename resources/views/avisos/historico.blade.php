@@ -7,9 +7,11 @@
     ];
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-3 text-gray-800">{{ __('client.alerts_history') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.alerts_history') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="card shadow mb-4">
         <div class="card-body">
             @if (empty($avisos))

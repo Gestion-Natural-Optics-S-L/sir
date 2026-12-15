@@ -1,17 +1,15 @@
 @extends('layouts.admin')
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('auth.about') }}</h1>
+@section('cabecera')
+    {{ __('auth.about') }} <small class="text-muted">({{ trim($clienteInfo->NOMBRECOMERCIAL) }})</small>
+@endsection
 
+@section('main-content')
     <div class="row justify-content-center">
 
         <div class="col-lg-10 w-100">
 
-            <div class="card shadow mb-4">
-
-                <div class="card-profile-image mt-4">
-                    <h2>{{ $clienteInfo->NOMBRECOMERCIAL }}</h2>
-                </div>
+            <div class="card shadow mb-2">
 
                 <div class="card-body">
 
@@ -28,9 +26,16 @@
                                 {{ __('client.services') }}
                             </button>
                         </li>
+                        @if ($devolucion > 0)
+                            <li class="ms-auto align-self-center">
+                                <span class="devolucion">{{ __('client.refund_for_amount') }}:
+                                    {{ number_format($devolucion, 2, ',', '.') }}
+                                    €</span>
+                            </li>
+                        @endif
                     </ul>
 
-                    <div class="tab-content mt-3">
+                    <div class="tab-content mt-2">
                         <div class="tab-pane fade show active" id="InformacionCli" role="tabpanel">
                             <div class="row">
                                 <div class="col-12">
@@ -483,9 +488,8 @@
 
                             @endphp
 
-                            <div class="d-flex justify-content-center p-md-5 ps-md-2 pe-md-2 sizeCard w-100">
-                                <div class="table-responsive w-100 ps-3 pe-3">
-                                    <table class="table">
+                                <div class="table-responsive">
+                                    <table class="table tabla-servicios">
                                         <thead class="table-primary sticky-top">
                                             <tr>
                                                 <th scope="col">{{ __('client.services') }}</th>
@@ -786,18 +790,10 @@
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
                         </div>
                     </div>
-
-                    @if ($devolucion > 0)
-                        <div class="card-profile-image mb-4">
-                            <span class="devolucion">{{ __('client.refund_for_amount') }}:
-                                {{ number_format($devolucion, 2, ',', '.') }}
-                                €</span>
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
-    @endsection
+    </div>
+@endsection

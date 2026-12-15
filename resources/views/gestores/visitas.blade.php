@@ -12,10 +12,12 @@
     };
 @endphp
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ __('client.commercial_visits') }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ __('client.commercial_visits') }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('filtros')
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -25,7 +27,9 @@
             @endforeach
         </ul>
     </div>
+@endsection
 
+@section('main-content')
     <div class="card shadow mb-4">
         <div class="card-body">
             @if ($visitas === null)

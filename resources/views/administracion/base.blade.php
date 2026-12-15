@@ -6,11 +6,23 @@
 --}}
 @extends('layouts.admin')
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">@yield('titulo') <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    @yield('titulo') <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
-        @isset($periodo)
+@section('filtros')
+    @isset($periodo)
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <ul class="nav nav-pills adm-meses">
+                @foreach (range(1, 12) as $m)
+                    <li class="nav-item">
+                        <a class="nav-link {{ $m === $periodo[1] ? 'active' : '' }}"
+                            href="{{ route(Route::currentRouteName(), $params + ['year' => $periodo[0], 'mes' => $m]) }}">
+                            {{ ucfirst(\Carbon\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('M')) }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
             <ul class="nav nav-pills">
                 @foreach (range(now()->year - 5, now()->year) as $y)
                     <li class="nav-item">
@@ -19,22 +31,11 @@
                     </li>
                 @endforeach
             </ul>
-        @endisset
-    </div>
-
-    @isset($periodo)
-        <ul class="nav nav-pills adm-meses mb-3">
-            @foreach (range(1, 12) as $m)
-                <li class="nav-item">
-                    <a class="nav-link {{ $m === $periodo[1] ? 'active' : '' }}"
-                        href="{{ route(Route::currentRouteName(), $params + ['year' => $periodo[0], 'mes' => $m]) }}">
-                        {{ ucfirst(\Carbon\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('M')) }}
-                    </a>
-                </li>
-            @endforeach
-        </ul>
+        </div>
     @endisset
+@endsection
 
+@section('main-content')
     @yield('aviso')
 
     <div class="card shadow mb-4">

@@ -11,12 +11,12 @@
     $graficas = [];
 @endphp
 
-@section('main-content')
-    <h1 class="h3 mb-3 text-gray-800">
-        {{ $agrupacion ? __('client.stats_weblogin_title') : __('client.stats_title') }}
-        <small class="text-muted">({{ $weblogin }})</small>
-    </h1>
+@section('cabecera')
+    {{ $agrupacion ? __('client.stats_weblogin_title') : __('client.stats_title') }}
+    <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('main-content')
     <div class="row">
         {{-- Ficha de la cuenta --}}
         <div class="col-lg-6 d-flex flex-column">
@@ -156,29 +156,13 @@
     @endphp
     <script>
         (function () {
-            var graficas = {!! $graficas->toJson() !!};
-            var euros = function (v) { return Number(v).toLocaleString('es-ES') + ' €'; };
+            var graficas = @json($graficas);
 
             Object.keys(graficas).forEach(function (id) {
-                var lienzo = document.getElementById('grafica-' + id);
-                if (!lienzo) {
-                    return;
-                }
                 // Las gráficas de evolución se estiran al alto de su contenedor
-                var flexible = lienzo.parentNode.classList.contains('stats-grafica-flexible');
-                new Chart(lienzo, {
-                    type: 'bar',
-                    data: {
-                        labels: graficas[id].etiquetas,
-                        datasets: [{ label: '{{ __('client.stats_amount') }}', data: graficas[id].valores, backgroundColor: '#00a091' }]
-                    },
-                    options: {
-                        maintainAspectRatio: !flexible,
-                        legend: { display: false },
-                        scales: { yAxes: [{ ticks: { beginAtZero: true, callback: euros } }] },
-                        tooltips: { callbacks: { label: function (item) { return euros(item.yLabel); } } }
-                    }
-                });
+                var lienzo = document.getElementById('grafica-' + id);
+                var flexible = lienzo && lienzo.parentNode.classList.contains('stats-grafica-flexible');
+                SirGraficas.barras('grafica-' + id, graficas[id], flexible);
             });
         })();
     </script>

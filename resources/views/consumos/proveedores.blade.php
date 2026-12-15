@@ -5,10 +5,12 @@
     $tituloSeccion = $origen === 'consumido' ? 'client.consumed_from_suppliers' : 'client.invoiced_to_suppliers';
 @endphp
 
-@section('main-content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 m-0 text-gray-800">{{ $titulo }} <small class="text-muted">({{ $weblogin }})</small></h1>
+@section('cabecera')
+    {{ $titulo }} <small class="text-muted">({{ $weblogin }})</small>
+@endsection
 
+@section('filtros')
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-3">
         <ul class="nav nav-pills">
             @foreach ($years as $y)
                 <li class="nav-item">
@@ -18,7 +20,9 @@
             @endforeach
         </ul>
     </div>
+@endsection
 
+@section('main-content')
     <p class="small mb-3">
         <i class="fa-solid fa-briefcase consumo-centralizado"></i> <b>{{ __('client.centralized_billing') }}</b><br>
         <i class="fa-solid fa-briefcase consumo-no-centralizado"></i> <b>{{ __('client.non_centralized_billing') }}</b>

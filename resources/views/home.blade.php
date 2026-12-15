@@ -1,8 +1,10 @@
 @extends('layouts.admin')
 
-@section('main-content')
-    <h1 class="h3 mb-4 text-gray-800">{{ __('auth.dashboard') }}</h1>
+@section('cabecera')
+    {{ __('auth.dashboard') }}
+@endsection
 
+@section('main-content')
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
@@ -23,52 +25,16 @@
         </div>
     @endif
 
-    {{-- Accesos del empleado (antes los botones de index.php del SIR antiguo) --}}
-    @if (!empty($accesos))
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 fs-4 fw-bold text-secondary">{{ __('auth.accesos') }}</h6>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    @foreach ($accesos as $acceso)
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <a class="btn btn-outline-secondary w-100 h-100 py-3 d-flex flex-column align-items-center justify-content-center gap-2"
-                                href="{{ $acceso['url'] }}" target="_blank" rel="noopener">
-                                <i class="{{ $acceso['icono'] }} fa-xl"></i>
-                                <span>{{ $acceso['nombre'] }}</span>
-                                @if ($acceso['externo'])
-                                    <span class="visually-hidden">{{ __('auth.abre_nueva_pestana') }}</span>
-                                @endif
-                            </a>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    @endif
-
-    <div class="row d-flex justify-content-end">
-
-        <div class="col-12 col-md-8 col-lg-3 mb-5 d-flex align-items-center gap-2">
-
-            <div class="row w-100">
-                <div class="col-8 d-flex align-items-center justify-content-end">
-                    <p class="mb-0 fw-bold">Filtrar por empresa:</p>
-                </div>
-                <div class="col-4 d-flex align-items-center">
-                    <select class="form-select" aria-label="Default select example" id="empresa">
-                        <option value="nsl" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'nsl' ? 'selected' : '' }}>NSL
-                        </option>
-                        <option value="red" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'red' ? 'selected' : '' }}>UGO
-                        </option>
-                        <option value="prt" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'prt' ? 'selected' : '' }}>PRT
-                        </option>
-                    </select>
-
-                </div>
-            </div>
-        </div>
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+        <label class="fw-bold" for="empresa">Filtrar por empresa:</label>
+        <select class="form-select w-auto" id="empresa">
+            <option value="nsl" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'nsl' ? 'selected' : '' }}>NSL
+            </option>
+            <option value="red" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'red' ? 'selected' : '' }}>UGO
+            </option>
+            <option value="prt" {{ strtolower(Auth::user()->WORKINGCOMPANY) == 'prt' ? 'selected' : '' }}>PRT
+            </option>
+        </select>
     </div>
 
     <div class="row">
