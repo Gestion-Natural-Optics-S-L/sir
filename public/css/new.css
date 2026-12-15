@@ -325,8 +325,31 @@
     font-size: .65rem
 }
 
+/* El logo, del color de la marca; el nombre, en negro */
 .sidebar-light .sidebar-brand {
-    color: #4a5568
+    color: var(--color-menu);
+}
+
+.sidebar-light .sidebar-brand-text {
+    color: #000;
+}
+
+/* El PNG es negro: se usa como máscara para pintarlo del color de la marca */
+.sidebar-logo {
+    display: inline-block;
+    width: 62%;
+    aspect-ratio: 819 / 876;
+    vertical-align: middle;
+    background: currentColor;
+    -webkit-mask: url("../assets/icon/sir_black.png") center / contain no-repeat;
+    mask: url("../assets/icon/sir_black.png") center / contain no-repeat;
+}
+
+/* Contraste alto de Windows: cambia los fondos, y sin esto el logo no se vería */
+@media (forced-colors: active) {
+    .sidebar-logo {
+        forced-color-adjust: none;
+    }
 }
 
 
@@ -1273,7 +1296,8 @@ div#serviciosTable_wrapper {
 
 .sidebar-light .sidebar-heading {
     padding: .25rem .75rem;
-    color: #212529;
+    color: #2d3748;
+    font-weight: 500;
 }
 
 .sidebar-light:not(.toggled) .sidebar-heading {
@@ -1286,8 +1310,12 @@ div#serviciosTable_wrapper {
 
 .sidebar-light .nav-item .nav-link {
     padding: .45rem .75rem;
-    color: #212529;
+    color: #2d3748;
     border-radius: .35rem;
+}
+
+.sidebar-light .nav-item .nav-link span {
+    font-weight: 500;
 }
 
 .sidebar-light .nav-item .nav-link i {
@@ -1314,7 +1342,9 @@ div#serviciosTable_wrapper {
     color: color-mix(in srgb, var(--color-menu) 65%, #000);
 }
 
+/* Solo la página actual y la sección que la contiene van en negrita y más oscuras */
 .sidebar-light .nav-item .nav-link:is([aria-current="page"], .menu-cliente-ruta) span {
+    color: #212529;
     font-weight: 700;
 }
 

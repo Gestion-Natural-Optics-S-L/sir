@@ -75,10 +75,10 @@
         <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
 
             <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center text-dark"
+            <a class="sidebar-brand d-flex align-items-center justify-content-center"
                 href="{{ url('/home') }}">
                 <div style="width: 56%;" class="sidebar-brand-icon">
-                    <img style="width: 62%;" src="{{ asset('assets/icon/sir_black.png') }}" alt="logo_sir">
+                    <span class="sidebar-logo" role="img" aria-label="SIR"></span>
                 </div>
                 <div style="font-size: 13px;" class="sidebar-brand-text">Natural Optics Group</div>
             </a>
