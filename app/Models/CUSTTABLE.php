@@ -1234,8 +1234,17 @@ class CUSTTABLE extends Model
 
         $rows = DB::connection('sqlsrv_AXDB30')->select($query, [$empresa, $string]);
 
-        $datos = [];
-        $hayDatos = false;
+        // Los servicios que la tienda no tiene registrados cuentan como "no"
+        $datos = [
+            1  => ['status' => 2, 'name' => "Ficha Web", 'url' => ""],
+            2  => ['status' => 2, 'name' => "Imagenes Actualizadas", 'url' => ""],
+            3  => ['status' => 2, 'name' => "Servicios Detallados", 'url' => ""],
+            4  => ['status' => 2, 'name' => "Google My Business", 'url' => ""],
+            5  => ['status' => 2, 'name' => "Tour Virtual", 'url' => ""],
+            6  => ['status' => 2, 'name' => "Natural View / Ugosoft", 'url' => ""],
+            7  => ['status' => 2, 'name' => "Asistente de Venta", 'url' => ""],
+            13 => ['status' => 2, 'name' => "Uso Fideliza", 'url' => ""],
+        ];
 
         foreach ($rows as $row) {
             $datos[$row->NATCUSTSERVICIOID] = [
@@ -1243,18 +1252,6 @@ class CUSTTABLE extends Model
                 'name' => $row->name,
                 'url' => $row->Url,
             ];
-            $hayDatos = true;
-        }
-
-        if (!$hayDatos) {
-            $datos[1]  = ['status' => 2, 'name' => "Ficha Web", 'url' => ""];
-            $datos[2]  = ['status' => 2, 'name' => "Imagenes Actualizadas", 'url' => ""];
-            $datos[3]  = ['status' => 2, 'name' => "Servicios Detallados", 'url' => ""];
-            $datos[4]  = ['status' => 2, 'name' => "Google My Business", 'url' => ""];
-            $datos[5]  = ['status' => 2, 'name' => "Tour Virtual", 'url' => ""];
-            $datos[6]  = ['status' => 2, 'name' => "Natural View / Ugosoft", 'url' => ""];
-            $datos[7]  = ['status' => 2, 'name' => "Asistente de Venta", 'url' => ""];
-            $datos[13] = ['status' => 2, 'name' => "Uso Fideliza", 'url' => ""];
         }
 
         return $datos;
