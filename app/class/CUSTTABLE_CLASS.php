@@ -20,8 +20,9 @@ class CUSTTABLE_CLASS
     public $micro;
     public $rgpd;
 
-    public function __construct($empresa, $cliente, $weblogin, $nameAlias, $ownProduct = null)
+    public function __construct($empresa, $cliente, $weblogin, $nameAlias, $ownProduct = null, $micro = null)
     {
+        // ownProduct y micro son del weblogin, no de la tienda: se consultan con la primera y se pasan a las demás
         $this->cliente = $cliente;
         $this->empresa = $empresa;
         $this->weblogin = $weblogin;
@@ -37,7 +38,7 @@ class CUSTTABLE_CLASS
             $this->ownProduct = CUSTTABLE::setOwnProduct($empresa, $weblogin);
         }
         $this->macro = CUSTTABLE::setMacro($empresa, $weblogin);
-        $this->micro = CUSTTABLE::setMicro($empresa, $weblogin);
+        $this->micro = $micro ?? CUSTTABLE::setMicro($empresa, $weblogin);
         $this->rgpd = CUSTTABLE::setRGPD($empresa, $cliente);
     }
 }

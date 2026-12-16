@@ -71,9 +71,15 @@ class AdministracionService
               AND LTRIM(cl.WEBLOGIN) = ?", [$empresa, $pedido, $weblogin]);
     }
 
-    /** Albaranes del mes (antes getAlbaranes). */
+    /**
+     * Albaranes del mes (antes getAlbaranes). El mes va como rango de fechas: con YEAR() y MONTH()
+     * SQL Server no usa el índice por DELIVERYDATE y recorre la tabla entera (más de 30 s).
+     */
     public function albaranes(string $weblogin, string $empresa, int $mes, int $year): array
     {
+        $desde = sprintf('%04d%02d01', $year, $mes);
+        $hasta = $mes === 12 ? sprintf('%04d0101', $year + 1) : sprintf('%04d%02d01', $year, $mes + 1);
+
         return $this->db()->select("
             SELECT LTRIM(CF.PACKINGSLIPID) AS Albaran,
                    CAST(CF.DELIVERYDATE AS DATE) AS Fecha,
@@ -87,9 +93,9 @@ class AdministracionService
                AND CT.SALESID = CF.SALESID AND CT.DATAAREAID = CF.DATAAREAID
             WHERE C.WEBLOGIN = ?
               AND CF.DATAAREAID = ?
-              AND YEAR(CF.DELIVERYDATE) = ? AND MONTH(CF.DELIVERYDATE) = ?
+              AND CF.DELIVERYDATE >= ? AND CF.DELIVERYDATE < ?
             GROUP BY CF.DATAAREAID, CF.PACKINGSLIPID, CAST(CF.DELIVERYDATE AS DATE), CF.SALESID, CF.NUMBERSEQUENCEGROUP, CF.DLVMODE
-            ORDER BY CAST(CF.DELIVERYDATE AS DATE) DESC, LTRIM(CF.PACKINGSLIPID) DESC", [$weblogin, $empresa, $year, $mes]);
+            ORDER BY CAST(CF.DELIVERYDATE AS DATE) DESC, LTRIM(CF.PACKINGSLIPID) DESC", [$weblogin, $empresa, $desde, $hasta]);
     }
 
     /**
@@ -188,7 +194,11 @@ class AdministracionService
               AND CT.NUMBERSEQUENCEGROUP = ?", [$empresa, $weblogin, $pedido, $factura, $fecha, $secuencia]);
     }
 
-    /** Albaranes de los últimos 15 días con su envío (antes getEnvioPedidos). */
+    /**
+     * Albaranes de los últimos 15 días con su envío (antes getEnvioPedidos). CREATEDDATE no tiene
+     * índice: se acota también por DELIVERYDATE, que sí lo tiene, con 90 días de margen porque la
+     * entrega puede ser anterior a la creación (y 1900 = sin fecha de entrega).
+     */
     public function envios(string $weblogin, string $empresa): array
     {
         return $this->db()->select("
@@ -212,6 +222,8 @@ class AdministracionService
             WHERE CUSTPACKINGSLIPJOUR.DATAAREAID = ?
               AND CUSTTABLE.WEBLOGIN = ?
               AND CUSTPACKINGSLIPJOUR.CREATEDDATE > DATEADD(dd, -15, CAST(GETDATE() AS DATE))
+              AND (CUSTPACKINGSLIPJOUR.DELIVERYDATE >= DATEADD(dd, -105, CAST(GETDATE() AS DATE))
+                   OR CUSTPACKINGSLIPJOUR.DELIVERYDATE < '19010101')
             ORDER BY CUSTPACKINGSLIPJOUR.CREATEDDATE DESC", [$empresa, $weblogin]);
     }
 

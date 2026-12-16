@@ -1481,7 +1481,10 @@ class CUSTTABLE extends Model
 
     public static function setMicro($empresa, $weblogin)
     {
-        $sql = "SELECT TOP 1 Empresa FROM [VentasFactAlba_Micros] WHERE empresa = ? AND weblogin = ?";
+        // El CAST es necesario: PHP envía los textos como nvarchar y las columnas son varchar; sin él,
+        // SQL Server no usa bien los índices y la consulta puede tardar más de 20 segundos
+        $sql = "SELECT TOP 1 Empresa FROM [VentasFactAlba_Micros]
+            WHERE empresa = CAST(? AS varchar(3)) AND weblogin = CAST(? AS varchar(50))";
 
         $db = DB::connection('sqlsrv_AXDB30'); // Ajusta el nombre de la conexión según corresponda
 

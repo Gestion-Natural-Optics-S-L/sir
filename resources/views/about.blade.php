@@ -474,6 +474,7 @@
                                             $clienteInfo->WEBLOGIN,
                                             $shop,
                                             $shops[0]->ownProduct,
+                                            $shops[0]->micro,
                                         );
                                     } else {
                                         $shops[$x] = new \App\class\CUSTTABLE_CLASS(

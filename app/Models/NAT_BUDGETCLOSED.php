@@ -20,20 +20,24 @@ class NAT_BUDGETCLOSED extends Model
 
     public static function getPotencialAnual($weblogin)
     {
-        $subquery = DB::connection('sqlsrv_AXDB30')
-            ->table('Nat_BudgetClosed as C')
-            ->selectRaw('TOP 1 YEAR(MAX(FECHA))')
-            ->whereRaw("LTRIM(C.VendAccount) = 'CIERRE'")
-            ->whereColumn('C.DATAAREAID', 'P.DATAAREAID'); // Usado en subquery
+        // Primero las empresas con su año de cierre y luego sus importes: así SQL Server busca por
+        // empresa + weblogin en el índice, en vez de recorrer NAT_BUDGET entera (6 millones de filas)
+        $cierres = DB::connection('sqlsrv_AXDB30')
+            ->table('Nat_BudgetClosed')
+            ->selectRaw('DATAAREAID, YEAR(MAX(FECHA)) AS ANIO')
+            ->whereRaw("LTRIM(VendAccount) = 'CIERRE'")
+            ->groupBy('DATAAREAID');
 
         $potencial = DB::connection('sqlsrv_AXDB30')
-            ->table('NAT_BUDGET as P')
-            ->selectRaw('SUM(LINEAMOUNT) AS Potencial_Anual')
-            ->where('WEBLOGIN', $weblogin)
-            ->where('BUDGETDATA', 4)
-            ->whereRaw("YEAR(P.INVOICEDATE) = ({$subquery->toSql()})", $subquery->getBindings())
-            ->groupBy('P.DATAAREAID', 'WEBLOGIN')
-            ->havingRaw('SUM(LINEAMOUNT) > 0')
+            ->query()
+            ->fromSub($cierres, 'C')
+            ->join('NAT_BUDGET as P', 'P.DATAAREAID', '=', 'C.DATAAREAID')
+            ->selectRaw('SUM(P.LINEAMOUNT) AS Potencial_Anual')
+            ->where('P.WEBLOGIN', $weblogin)
+            ->where('P.BUDGETDATA', 4)
+            ->whereRaw('YEAR(P.INVOICEDATE) = C.ANIO')
+            ->groupBy('P.DATAAREAID', 'P.WEBLOGIN')
+            ->havingRaw('SUM(P.LINEAMOUNT) > 0')
             ->value('Potencial_Anual'); // Devuelve directamente el valor
 
         return (float) $potencial;
