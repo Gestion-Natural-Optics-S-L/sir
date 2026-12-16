@@ -39613,3 +39613,35 @@ Did you mean one of these?
 #64 C:\\wamp\\www\\sir\\server.php(21): require_once('C:\\\\wamp\\\\www\\\\sir...')
 #65 {main}
 "} 
+[2026-12-16 10:53:44] local.ERROR: App\Http\Controllers\Auth\LoginController::datosUsuario(): Argument #1 ($user) must be of type App\Models\EMPLTABLE, Illuminate\Auth\GenericUser given, called in C:\wamp\www\sir\app\Providers\AppServiceProvider.php on line 37 (View: C:\wamp\www\sir\resources\views\consumos\familia-resumen.blade.php) {"userId":1,"exception":"[object] (Illuminate\\View\\ViewException(code: 0): App\\Http\\Controllers\\Auth\\LoginController::datosUsuario(): Argument #1 ($user) must be of type App\\Models\\EMPLTABLE, Illuminate\\Auth\\GenericUser given, called in C:\\wamp\\www\\sir\\app\\Providers\\AppServiceProvider.php on line 37 (View: C:\\wamp\\www\\sir\\resources\\views\\consumos\\familia-resumen.blade.php) at C:\\wamp\\www\\sir\\app\\Http\\Controllers\\Auth\\LoginController.php:70)
+[stacktrace]
+#0 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Engines\\PhpEngine.php(60): Illuminate\\View\\Engines\\CompilerEngine->handleViewException(Object(TypeError), 0)
+#1 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Engines\\CompilerEngine.php(75): Illuminate\\View\\Engines\\PhpEngine->evaluatePath('C:\\\\wamp\\\\www\\\\sir...', Array)
+#2 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(209): Illuminate\\View\\Engines\\CompilerEngine->get('C:\\\\wamp\\\\www\\\\sir...', Array)
+#3 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(192): Illuminate\\View\\View->getContents()
+#4 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(161): Illuminate\\View\\View->renderContents()
+#5 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(239): Illuminate\\View\\View->render(Object(Closure))
+#6 C:\\Users\\lucas.vigna\\AppData\\Local\\Temp\\claude\\s\\897523834257\\scratchpad\\fam5.php(9): Illuminate\\View\\View->renderSections()
+#7 {main}
+
+[previous exception] [object] (TypeError(code: 0): App\\Http\\Controllers\\Auth\\LoginController::datosUsuario(): Argument #1 ($user) must be of type App\\Models\\EMPLTABLE, Illuminate\\Auth\\GenericUser given, called in C:\\wamp\\www\\sir\\app\\Providers\\AppServiceProvider.php on line 37 at C:\\wamp\\www\\sir\\app\\Http\\Controllers\\Auth\\LoginController.php:70)
+[stacktrace]
+#0 C:\\wamp\\www\\sir\\app\\Providers\\AppServiceProvider.php(37): App\\Http\\Controllers\\Auth\\LoginController::datosUsuario(Object(Illuminate\\Auth\\GenericUser))
+#1 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\Events\\Dispatcher.php(460): App\\Providers\\AppServiceProvider->App\\Providers\\{closure}(Object(Illuminate\\View\\View))
+#2 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\Events\\Dispatcher.php(287): Illuminate\\Events\\Dispatcher->Illuminate\\Events\\{closure}('composing: layo...', Array)
+#3 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\Events\\Dispatcher.php(267): Illuminate\\Events\\Dispatcher->invokeListeners('composing: layo...', Array, false)
+#4 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Concerns\\ManagesEvents.php(178): Illuminate\\Events\\Dispatcher->dispatch('composing: layo...', Array)
+#5 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(190): Illuminate\\View\\Factory->callComposer(Object(Illuminate\\View\\View))
+#6 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(161): Illuminate\\View\\View->renderContents()
+#7 C:\\wamp\\www\\sir\\storage\\framework\\views\\7a19ee1961ab38e48847df125bd6e972.php(119): Illuminate\\View\\View->render()
+#8 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\Filesystem\\Filesystem.php(123): require('C:\\\\wamp\\\\www\\\\sir...')
+#9 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\Filesystem\\Filesystem.php(124): Illuminate\\Filesystem\\Filesystem::Illuminate\\Filesystem\\{closure}()
+#10 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Engines\\PhpEngine.php(58): Illuminate\\Filesystem\\Filesystem->getRequire('C:\\\\wamp\\\\www\\\\sir...', Array)
+#11 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\Engines\\CompilerEngine.php(75): Illuminate\\View\\Engines\\PhpEngine->evaluatePath('C:\\\\wamp\\\\www\\\\sir...', Array)
+#12 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(209): Illuminate\\View\\Engines\\CompilerEngine->get('C:\\\\wamp\\\\www\\\\sir...', Array)
+#13 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(192): Illuminate\\View\\View->getContents()
+#14 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(161): Illuminate\\View\\View->renderContents()
+#15 C:\\wamp\\www\\sir\\vendor\\laravel\\framework\\src\\Illuminate\\View\\View.php(239): Illuminate\\View\\View->render(Object(Closure))
+#16 C:\\Users\\lucas.vigna\\AppData\\Local\\Temp\\claude\\s\\897523834257\\scratchpad\\fam5.php(9): Illuminate\\View\\View->renderSections()
+#17 {main}
+"} 

@@ -3,15 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Services\EstadisticasClienteService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
  * Estadísticas del cliente (antes webs/clientes/estadisticas/):
  *  - cliente():  estadisticas.php (IDAJAX estadisticas): ficha de la cuenta, facturación por año
  *                y evolución mensual de la cuenta.
- *  - weblogin(): estadisticas_weblogin.php (IDAJAX estadisticaweblogin): la misma ficha y, en vez
- *                de la evolución de la cuenta, los totales de todas las tiendas del weblogin.
+ *  - weblogin(): estadisticas_weblogin.php (IDAJAX estadisticaweblogin): la misma ficha, con la
+ *                evolución y la facturación de todas las tiendas del weblogin.
  */
 class EstadisticasController extends Controller
 {
@@ -25,7 +24,7 @@ class EstadisticasController extends Controller
         [$empresa, $cuenta, $weblogin] = $this->parametros($request);
 
         return $this->vista($request, $empresa, $cuenta, $weblogin, [
-            'evolucion' => $this->etiquetarMeses($this->service->evolucionMensual($empresa, 'cuenta', $cuenta)),
+            'comparativa' => $this->evolucion($empresa, 'cuenta', $cuenta),
         ]);
     }
 
@@ -34,10 +33,10 @@ class EstadisticasController extends Controller
         [$empresa, $cuenta, $weblogin] = $this->parametros($request);
 
         return $this->vista($request, $empresa, $cuenta, $weblogin, [
+            'comparativa' => $this->evolucion($empresa, 'weblogin', $weblogin),
             'agrupacion' => [
                 'tiendas'     => $this->service->tiendas($empresa, $weblogin),
                 'facturacion' => $this->service->facturacionPorAnio($empresa, 'weblogin', $weblogin),
-                'evolucion'   => $this->etiquetarMeses($this->service->evolucionMensual($empresa, 'weblogin', $weblogin)),
             ],
         ]);
     }
@@ -48,7 +47,6 @@ class EstadisticasController extends Controller
             'weblogin'    => $weblogin,
             'cliente'     => $cuenta !== '' ? $this->service->cliente($empresa, $cuenta) : null,
             'facturacion' => $cuenta !== '' ? $this->service->facturacionPorAnio($empresa, 'cuenta', $cuenta) : [],
-            'evolucion'   => $datos['evolucion'] ?? null,
             'agrupacion'  => $datos['agrupacion'] ?? null,
         ]);
     }
@@ -63,13 +61,9 @@ class EstadisticasController extends Controller
         ];
     }
 
-    /** Añade la etiqueta "ENE 2026" a cada mes de la evolución. */
-    private function etiquetarMeses(array $meses): array
+    /** Últimos 12 meses completos frente a los 12 anteriores. */
+    private function evolucion(string $empresa, string $campo, string $valor): array
     {
-        $locale = app()->getLocale();
-
-        return array_map(fn ($m) => $m + [
-            'etiqueta' => mb_strtoupper(rtrim(Carbon::create($m['anio'], $m['mes'], 1)->locale($locale)->translatedFormat('M'), '.')) . ' ' . $m['anio'],
-        ], $meses);
+        return $this->service->compararUltimos12($this->service->evolucionMensual($empresa, $campo, $valor), now());
     }
 }

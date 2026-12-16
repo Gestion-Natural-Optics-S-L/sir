@@ -336,3 +336,9 @@
 [data-bs-theme="dark"] .pa-tabla-detalle th {
     border-bottom-color: var(--noche-borde);
 }
+
+/* ---------- Selector de año o mes ---------- */
+[data-bs-theme="dark"] .nav.nav-pills {
+    --bs-nav-link-color: var(--noche-verde);
+    --bs-nav-link-hover-color: #7fe0d5;
+}

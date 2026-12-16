@@ -7,7 +7,7 @@ window.SirGraficas = (function () {
     'use strict';
 
     var VERDE = '#00a091';  // dato principal (año elegido)
-    var GRIS = '#a9acc0';   // contexto: año anterior, "Otros"
+    var GRIS = '#a9acc0';   // contexto: año anterior
     var GROSOR = 24;        // grosor máximo de barra
 
     // de-DE y no es-ES: en español el navegador no separa los miles de 4 cifras (6000) y las tablas sí (6.000)
@@ -21,10 +21,6 @@ window.SirGraficas = (function () {
 
     function conSigno(v, texto) {
         return (v > 0 ? '+' : '') + texto;
-    }
-
-    function recortar(texto, max) {
-        return texto.length > max ? texto.slice(0, max - 1).trim() + '…' : texto;
     }
 
     function ejeImporte() {
@@ -133,43 +129,6 @@ window.SirGraficas = (function () {
                                 var dif = actual - anterior;
                                 var pct = anterior > 0 ? ' (' + conSigno(dif, numero(dif / anterior * 100, 1)) + ' %)' : '';
                                 return window.SIR_TEXTOS.diferencia + ': ' + conSigno(dif, euros(dif)) + pct;
-                            }
-                        }
-                    }
-                }
-            });
-        },
-
-        /* Reparto de un total, de mayor a menor. g: { etiquetas, valores, total, otros: ¿la última es "Otros"? } */
-        ranking: function (id, g) {
-            return crear(id, {
-                type: 'horizontalBar',
-                data: {
-                    labels: g.etiquetas,
-                    datasets: [{
-                        data: g.valores,
-                        backgroundColor: g.valores.map(function (v, i) {
-                            return g.otros && i === g.valores.length - 1 ? GRIS : VERDE;
-                        })
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    legend: { display: false },
-                    scales: {
-                        xAxes: [Object.assign(ejeImporte(), { ticks: { beginAtZero: true, maxTicksLimit: 4, maxRotation: 0, callback: euros } })],
-                        yAxes: [ejeNombres({ autoSkip: false, callback: function (t) { return recortar(String(t), 18); } })]
-                    },
-                    tooltips: {
-                        mode: 'index',
-                        axis: 'y',
-                        intersect: false,
-                        displayColors: false,
-                        callbacks: {
-                            title: function (items, data) { return data.labels[items[0].index]; },
-                            label: function (item) {
-                                var pct = g.total > 0 ? ' (' + numero(item.xLabel / g.total * 100, 1) + ' %)' : '';
-                                return euros(item.xLabel) + pct;
                             }
                         }
                     }

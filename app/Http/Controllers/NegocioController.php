@@ -64,7 +64,7 @@ class NegocioController extends Controller
         ]);
     }
 
-    /** Línea Negocio: importe por línea y mes del año elegido y del anterior, con gráficas. */
+    /** Línea Negocio: comparación del año elegido con el anterior, por línea, y detalle por meses. */
     public function lineaNegocio(Request $request, LineaNegocioService $service)
     {
         $weblogin = (string) $request->query('weblogin');
@@ -80,16 +80,22 @@ class NegocioController extends Controller
             ->mapWithKeys(fn ($m) => [$m => mb_strtoupper(rtrim(Carbon::create(2000, $m, 1)->locale($locale)->translatedFormat('M'), '.'))])
             ->all();
 
+        $tablas = [
+            $year     => $service->porMeses($weblogin, $year),
+            $year - 1 => $service->porMeses($weblogin, $year - 1),
+        ];
+        // Los dos años se comparan hasta el mismo mes: con el año en curso, hasta el último mes completo
+        $hastaMes = $year === $anioActual ? max(1, now()->month - 1) : 12;
+
         return view('negocio.linea-negocio', [
             'weblogin' => $weblogin,
             'year'     => $year,
             'years'    => $years,
             'meses'    => $meses,
             'params'   => $request->only(['nombre', 'empresa', 'axapta', 'weblogin']),
-            'tablas'   => [
-                $year     => $service->porMeses($weblogin, $year),
-                $year - 1 => $service->porMeses($weblogin, $year - 1),
-            ],
+            'tablas'   => $tablas,
+            'hastaMes' => $hastaMes,
+            'comparativa' => $service->comparar($tablas[$year], $tablas[$year - 1], $hastaMes),
             'nota'     => $service->nota(),
         ]);
     }

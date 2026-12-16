@@ -58,42 +58,84 @@ class ConsumosFamiliaService
     }
 
     /**
-     * resumen.php de lentes, gafas y contactologia: consumo del año por proveedor y mes hasta el
-     * que está actualizado.
+     * resumen.php de lentes, gafas, contactologia y audio: consumo del año por proveedor frente
+     * al anterior. Cada proveedor se compara hasta el mes que tiene actualizado.
      *
-     * @return array<int, array{cuenta: string, nombre: string, consumo: float, mes: ?int}>
+     * @return array{comparativa: array, proveedores: array<string, array{cuenta: string, nombre: string, cierre: ?int}>, mes_sin_cierre: int}
      */
     public function resumen(string $familia, string $weblogin, int $year, string $empresa): array
     {
-        [$fuente, $bindings] = $this->fuente($familia, $weblogin, $year);
+        $proveedores = [];
+        $importes = [];
+        foreach ([$year, $year - 1] as $y) {
+            $importes[$y] = [];
+            [$fuente, $bindings] = $this->fuente($familia, $weblogin, $y);
+            $rows = DB::connection('sqlsrv_AXDB30')->select("
+                SELECT LTRIM(RTRIM(VendAccount)) AS Cuenta, MAX(LTRIM(RTRIM(Name))) AS Nombre, Mes,
+                       SUM(RealizadoActual) AS Consumo
+                FROM $fuente f
+                GROUP BY LTRIM(RTRIM(VendAccount)), Mes
+            ", $bindings);
 
-        $rows = DB::connection('sqlsrv_AXDB30')->select("
-            SELECT LTRIM(RTRIM(VendAccount)) AS Cuenta, MAX(LTRIM(RTRIM(Name))) AS Nombre,
-                   SUM(RealizadoActual) AS Consumo
-            FROM $fuente f
-            GROUP BY LTRIM(RTRIM(VendAccount))
-        ", $bindings);
-
-        if (!empty(self::FAMILIAS[$familia]['nombre_vendtab'])) {
-            $nombres = $this->nombresVendtable(array_column($rows, 'Cuenta'));
             foreach ($rows as $r) {
-                $r->Nombre = $nombres[mb_strtolower($r->Cuenta)] ?? $r->Nombre;
+                $clave = mb_strtolower($r->Cuenta);
+                $proveedores[$clave] ??= ['cuenta' => $r->Cuenta, 'nombre' => $r->Nombre];
+                $importes[$y][$clave][(int) $r->Mes] = ($importes[$y][$clave][(int) $r->Mes] ?? 0.0) + (float) $r->Consumo;
             }
         }
 
-        $meses = $this->mesesCierre($empresa, $year);
+        $cierres = $this->mesesCierre($empresa, $year);
+        $mesSinCierre = $this->mesCalculo($empresa, $year, []);
+        $nombres = empty(self::FAMILIAS[$familia]['nombre_vendtab'])
+            ? []
+            : $this->nombresVendtable(array_column($proveedores, 'cuenta'));
+        foreach ($proveedores as $clave => $p) {
+            $proveedores[$clave]['nombre'] = $nombres[$clave] ?? $p['nombre'];
+            $proveedores[$clave]['cierre'] = $cierres[$clave] ?? null;
+        }
 
-        return collect($rows)
-            ->filter(fn ($r) => round((float) $r->Consumo, 2) != 0)
-            ->map(fn ($r) => [
-                'cuenta'  => $r->Cuenta,
-                'nombre'  => $r->Nombre,
-                'consumo' => (float) $r->Consumo,
-                'mes'     => $meses[mb_strtolower($r->Cuenta)] ?? null,
-            ])
-            ->sortByDesc('consumo')
-            ->values()
-            ->all();
+        return [
+            'comparativa'    => $this->compararProveedores($importes[$year], $importes[$year - 1], $cierres, $mesSinCierre, $year < now()->year),
+            'proveedores'    => $proveedores,
+            'mes_sin_cierre' => $mesSinCierre,
+        ];
+    }
+
+    /**
+     * Compara los dos años proveedor a proveedor, de mayor a menor consumo. Cada uno va hasta su mes
+     * de cierre, para que ir con retraso no parezca una bajada; los que no tienen, hasta $mesSinCierre.
+     * En un año pasado, si hay consumo después del cierre es que el cierre es antiguo: año completo.
+     *
+     * @param array<string, array<int, float>> $actual   cuenta => importe por mes
+     * @param array<string, array<int, float>> $anterior cuenta => importe por mes
+     * @param array<string, int> $cierres cuenta => mes
+     * @return array lo de Comparativa::crear() y 'hasta': último mes comparado de cada cuenta
+     */
+    public function compararProveedores(array $actual, array $anterior, array $cierres, int $mesSinCierre, bool $anioPasado): array
+    {
+        $sumaHasta = fn (array $meses, int $hasta) => array_sum(array_filter($meses, fn ($m) => $m <= $hasta, ARRAY_FILTER_USE_KEY));
+
+        $filas = [];
+        foreach ($actual + $anterior as $cuenta => $_) {
+            $meses = $actual[$cuenta] ?? [];
+            $hasta = $cierres[$cuenta] ?? $mesSinCierre;
+            if ($anioPasado && $meses && max(array_keys($meses)) > $hasta) {
+                $hasta = 12;
+            }
+            $fila = [
+                'hasta'    => $hasta,
+                'actual'   => $sumaHasta($meses, $hasta),
+                'anterior' => $sumaHasta($anterior[$cuenta] ?? [], $hasta),
+            ];
+            if (round($fila['actual'], 2) != 0 || round($fila['anterior'], 2) != 0) {
+                $filas[$cuenta] = $fila;
+            }
+        }
+        uasort($filas, fn ($a, $b) => [$b['actual'], $b['anterior']] <=> [$a['actual'], $a['anterior']]);
+
+        $columna = fn (string $campo) => array_map(fn ($f) => $f[$campo], $filas);
+
+        return Comparativa::crear($columna('actual'), $columna('anterior')) + ['hasta' => $columna('hasta')];
     }
 
     /**

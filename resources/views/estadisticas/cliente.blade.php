@@ -1,14 +1,17 @@
 @extends('layouts.admin')
 
 {{--
-    Estadísticas (evolucion = meses de la cuenta) y Estadística WebLogin (agrupacion = totales de
-    todas las tiendas del weblogin). Ver EstadisticasController.
+    Estadísticas (de la cuenta) y Estadística WebLogin ($agrupacion: totales de todas las tiendas del
+    weblogin). Arriba, resumen y evolución; debajo, los datos de la cuenta. Ver EstadisticasController.
 --}}
 
 @php
     $eur = fn ($v) => number_format((float) $v, 0, ',', '.') . ' €';
     $texto = fn ($v) => trim((string) $v) !== '' ? trim((string) $v) : '—';
-    $graficas = [];
+    $locale = app()->getLocale();
+    // "2026-11" => "NOV 2026"
+    $nombreMes = fn ($clave) => mb_strtoupper(rtrim(\Carbon\Carbon::parse("$clave-01")->locale($locale)->translatedFormat('M'), '.')) . ' ' . substr($clave, 0, 4);
+    $hayComparativa = !empty($comparativa['filas']);
 @endphp
 
 @section('cabecera')
@@ -17,153 +20,172 @@
 @endsection
 
 @section('main-content')
+    @if ($agrupacion)
+        <h5 class="mb-3">{{ __('client.stats_group_totals', ['weblogin' => $weblogin]) }}</h5>
+    @endif
+
+    @if ($hayComparativa)
+        @include('partials.resumen-comparativa', [
+            'tituloActual'   => __('client.stats_last12'),
+            'tituloAnterior' => __('client.stats_previous12'),
+            'nombre'         => $nombreMes,
+        ])
+    @endif
+
     <div class="row">
-        {{-- Ficha de la cuenta --}}
-        <div class="col-lg-6 d-flex flex-column">
-            <div class="card shadow mb-4 flex-fill">
+        <div class="col-xl-8 d-flex">
+            <div class="card shadow mb-4 w-100">
                 <div class="card-header">
-                    <h5 class="m-0">
-                        {{ __('client.stats_client_data') }}
-                        @if ($cliente)
-                            <small class="text-muted">({{ $cliente->Cuenta }}) {{ $cliente->Nombre }}</small>
-                        @endif
-                    </h5>
+                    <h5 class="m-0">{{ $agrupacion ? __('client.stats_group_evolution') : __('client.stats_evolution') }}</h5>
+                    @if ($hayComparativa)
+                        <small>{{ __('client.stats_months_help', ['desde' => $nombreMes(array_key_first($comparativa['filas'])), 'hasta' => $nombreMes(array_key_last($comparativa['filas']))]) }}</small>
+                    @endif
                 </div>
-                <div class="card-body">
-                    @if (!$cliente)
+                <div class="card-body d-flex flex-column">
+                    @if (!$hayComparativa)
                         <p class="m-0">{{ __('client.no_information') }}</p>
                     @else
-                        <table class="table table-sm table-striped tabla-estadisticas">
-                            <tbody>
-                                <tr><th>{{ __('client.trade_name') }}</th><td colspan="3">{{ $cliente->Cuenta }} {{ $cliente->Nombre }}</td></tr>
-                                <tr><th>{{ __('client.tax_name') }}</th><td colspan="3">{{ $texto($cliente->Nombre) }}</td></tr>
-                                <tr><th>{{ __('client.address') }}</th><td colspan="3" class="text-preline">{{ $texto($cliente->Direccion) }}</td></tr>
-                                <tr>
-                                    <th>{{ __('client.stats_city') }}</th><td>{{ $texto($cliente->Ciudad) }}</td>
-                                    <th>{{ __('client.stats_zip') }}</th><td>{{ $texto($cliente->CP) }}</td>
-                                </tr>
-                                <tr>
-                                    <th>{{ __('client.stats_phone') }}</th><td>{{ $texto($cliente->Telefono) }}</td>
-                                    <th>{{ __('client.stats_email') }}</th><td>{{ $texto($cliente->Email) }}</td>
-                                </tr>
-                                <tr>
-                                    <th>{{ __('client.payment') }}</th><td>{{ $texto($cliente->FormaPago) }}</td>
-                                    <th>{{ __('client.stats_vat') }}</th><td>{{ $texto($cliente->CIF) }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-
-                        <h6 class="mt-4">{{ __('client.stats_assigned_staff') }}</h6>
-                        <table class="table table-sm table-striped tabla-estadisticas">
-                            <tbody>
-                                <tr><th>{{ __('client.stats_advisor') }}</th><td>{{ $texto($cliente->Asesor) }}</td></tr>
-                                <tr><th>{{ __('client.stats_telemarketing') }}</th><td>{{ $texto($cliente->Telemarketing) }}</td></tr>
-                                <tr><th>{{ __('client.stats_cs') }}</th><td>{{ $texto($cliente->Cs) }}</td></tr>
-                                <tr><th>{{ __('client.stats_product') }}</th><td>{{ $texto($cliente->Producto) }}</td></tr>
-                                <tr><th>{{ __('client.stats_account_manager') }}</th><td>{{ $texto($cliente->GestorCuenta) }}</td></tr>
-                            </tbody>
-                        </table>
-
-                        @include('estadisticas.partials.facturacion', ['id' => 'cuenta', 'facturacion' => $facturacion])
-
-                        <h6 class="mt-4">{{ __('client.stats_credit_limit') }}</h6>
-                        <table class="table table-sm table-striped tabla-estadisticas m-0">
-                            <tbody>
-                                <tr>
-                                    <th>{{ __('client.stats_credit_mandatory') }}</th>
-                                    <td>{{ (int) $cliente->LimiteObligatorio === 1 ? __('client.yes') : __('client.no') }}</td>
-                                </tr>
-                                <tr><th>{{ __('client.stats_credit_rating') }}</th><td>{{ $texto($cliente->CreditoTasacion) }}</td></tr>
-                                <tr><th>{{ __('client.stats_credit_limit') }}</th><td>{{ $eur($cliente->CreditoMaximo) }}</td></tr>
-                            </tbody>
-                        </table>
-                        @php $graficas['facturacion-cuenta'] = $facturacion; @endphp
+                        {{-- Ocupa el alto que sobra para igualar la tarjeta de al lado --}}
+                        <div class="stats-grafica-flexible">
+                            <canvas id="grafica-evolucion" role="img" aria-label="{{ $agrupacion ? __('client.stats_group_evolution') : __('client.stats_evolution') }}"></canvas>
+                        </div>
+                        @php
+                            $grafica = [
+                                'etiquetas' => array_map($nombreMes, array_keys($comparativa['filas'])),
+                                'actual'    => array_column($comparativa['filas'], 'actual'),
+                                'anterior'  => array_column($comparativa['filas'], 'anterior'),
+                                'nombreActual'   => __('client.stats_last12'),
+                                'nombreAnterior' => __('client.stats_previous12'),
+                            ];
+                        @endphp
+                        <script>SirGraficas.comparar('grafica-evolucion', @json($grafica));</script>
                     @endif
                 </div>
             </div>
         </div>
-
-        <div class="col-lg-6 d-flex flex-column">
-            @if ($agrupacion)
-                {{-- Totales de todas las tiendas del weblogin --}}
-                <div class="card shadow mb-4 flex-fill">
-                    <div class="card-header">
-                        <h5 class="m-0">{{ __('client.stats_group_totals', ['weblogin' => $weblogin]) }}</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <div>
-                        <h6>{{ __('client.stats_group_stores') }}</h6>
-                        @if (empty($agrupacion['tiendas']))
-                            <p>{{ __('client.no_information') }}</p>
-                        @else
-                            <div class="table-responsive stats-tiendas">
-                                <table class="table table-sm table-striped m-0">
-                                    <tbody>
-                                        @foreach ($agrupacion['tiendas'] as $t)
-                                            <tr>
-                                                <td>{{ $t->Cuenta }}</td>
-                                                <td>{{ $t->Nombre }}</td>
-                                                <td>{{ trim($t->Direccion) }}{{ trim($t->Ciudad) !== '' ? ', ' . trim($t->Ciudad) : '' }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-
-                        @include('estadisticas.partials.facturacion', ['id' => 'agrupacion', 'facturacion' => $agrupacion['facturacion']])
-                        @php $graficas['facturacion-agrupacion'] = $agrupacion['facturacion']; @endphp
-
-                        <h6 class="mt-4">{{ __('client.stats_group_evolution') }}</h6>
-                        </div>
-                        @if (empty($agrupacion['evolucion']))
-                            <p class="m-0">{{ __('client.no_information') }}</p>
-                        @else
-                            {{-- La gráfica ocupa el alto que sobra para igualar la tarjeta de la izquierda --}}
-                            <div class="stats-grafica-flexible">
-                                <canvas id="grafica-evolucion-agrupacion"></canvas>
-                            </div>
-                            @php $graficas['evolucion-agrupacion'] = collect($agrupacion['evolucion'])->pluck('importe', 'etiqueta')->all(); @endphp
-                        @endif
-                    </div>
-                </div>
-            @else
-                {{-- Evolución mensual de la cuenta --}}
-                <div class="card shadow mb-4 flex-fill">
-                    <div class="card-header">
-                        <h5 class="m-0">{{ __('client.stats_evolution') }}</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        @if (empty($evolucion))
-                            <p class="m-0">{{ __('client.no_information') }}</p>
-                        @else
-                            <div class="stats-grafica-flexible">
-                                <canvas id="grafica-evolucion-cuenta"></canvas>
-                            </div>
-                            @php $graficas['evolucion-cuenta'] = collect($evolucion)->pluck('importe', 'etiqueta')->all(); @endphp
-                        @endif
-                    </div>
-                </div>
-            @endif
+        <div class="col-xl-4 d-flex">
+            @include('estadisticas.partials.facturacion', ['id' => 'principal', 'facturacion' => $agrupacion ? $agrupacion['facturacion'] : $facturacion])
         </div>
     </div>
 
-    @php
-        // Cada gráfica: etiquetas y valores en orden (no como objeto, para no perder el orden de los años)
-        $graficas = collect($graficas)
-            ->filter(fn ($d) => !empty($d))
-            ->map(fn ($d) => ['etiquetas' => array_map('strval', array_keys($d)), 'valores' => array_map(fn ($v) => round($v), array_values($d))]);
-    @endphp
-    <script>
-        (function () {
-            var graficas = @json($graficas);
+    @if ($hayComparativa)
+        <details class="card shadow mb-4 detalle-plegable">
+            <summary>{{ __('client.monthly_detail') }}</summary>
+            <div class="table-responsive border-top">
+                <table class="table table-sm table-striped tabla-consumos tabla-comparativa m-0">
+                    <thead>
+                        <tr>
+                            <th>{{ __('client.month') }}</th>
+                            <th class="text-end">{{ __('client.stats_last12') }}</th>
+                            <th class="text-end">{{ __('client.stats_previous12') }}</th>
+                            <th class="text-end">{{ __('client.difference') }}</th>
+                            <th class="text-end">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($comparativa['filas'] as $clave => $f)
+                            <tr>
+                                <td class="fw-bold">{{ $nombreMes($clave) }}</td>
+                                <td class="text-end">{{ $eur($f['actual']) }}</td>
+                                <td class="text-end">{{ $eur($f['anterior']) }}</td>
+                                <td class="text-end">@include('partials.variacion', ['valor' => $f['diferencia'], 'unidad' => '€'])</td>
+                                <td class="text-end">@include('partials.variacion', ['valor' => $f['porcentaje'], 'unidad' => '%', 'flecha' => false])</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    @endif
 
-            Object.keys(graficas).forEach(function (id) {
-                // Las gráficas de evolución se estiran al alto de su contenedor
-                var lienzo = document.getElementById('grafica-' + id);
-                var flexible = lienzo && lienzo.parentNode.classList.contains('stats-grafica-flexible');
-                SirGraficas.barras('grafica-' + id, graficas[id], flexible);
-            });
-        })();
-    </script>
+    @if ($agrupacion)
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="m-0">{{ __('client.stats_group_stores') }} ({{ count($agrupacion['tiendas']) }})</h5>
+            </div>
+            @if (empty($agrupacion['tiendas']))
+                <div class="card-body">{{ __('client.no_information') }}</div>
+            @else
+                <div class="table-responsive stats-tiendas">
+                    <table class="table table-sm table-striped tabla-consumos m-0">
+                        <tbody>
+                            @foreach ($agrupacion['tiendas'] as $t)
+                                <tr>
+                                    <td>{{ $t->Cuenta }}</td>
+                                    <td>{{ $t->Nombre }}</td>
+                                    <td>{{ trim($t->Direccion) }}{{ trim($t->Ciudad) !== '' ? ', ' . trim($t->Ciudad) : '' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    {{-- Datos de la cuenta --}}
+    @if (!$cliente)
+        <div class="card shadow mb-4">
+            <div class="card-header"><h5 class="m-0">{{ __('client.stats_client_data') }}</h5></div>
+            <div class="card-body">{{ __('client.no_information') }}</div>
+        </div>
+    @else
+        @php
+            $bloques = [
+                'client.stats_client_data' => [
+                    'client.tax_name'    => $texto($cliente->Nombre),
+                    'client.stats_vat'   => $texto($cliente->CIF),
+                    'client.address'     => $texto($cliente->Direccion),
+                    'client.stats_city'  => $texto($cliente->Ciudad),
+                    'client.stats_zip'   => $texto($cliente->CP),
+                    'client.stats_phone' => $texto($cliente->Telefono),
+                    'client.stats_email' => $texto($cliente->Email),
+                    'client.payment'     => $texto($cliente->FormaPago),
+                ],
+                'client.stats_assigned_staff' => [
+                    'client.stats_advisor'         => $texto($cliente->Asesor),
+                    'client.stats_telemarketing'   => $texto($cliente->Telemarketing),
+                    'client.stats_cs'              => $texto($cliente->Cs),
+                    'client.stats_product'         => $texto($cliente->Producto),
+                    'client.stats_account_manager' => $texto($cliente->GestorCuenta),
+                ],
+                'client.stats_credit_limit' => [
+                    'client.stats_credit_limit'     => $eur($cliente->CreditoMaximo),
+                    'client.stats_credit_mandatory' => (int) $cliente->LimiteObligatorio === 1 ? __('client.yes') : __('client.no'),
+                    'client.stats_credit_rating'    => $texto($cliente->CreditoTasacion),
+                ],
+            ];
+        @endphp
+        <div class="row">
+            @foreach ($bloques as $titulo => $datos)
+                <div class="{{ $loop->first ? 'col-xl-6' : 'col-md-6 col-xl-3' }} d-flex">
+                    <div class="card shadow mb-4 w-100">
+                        <div class="card-header">
+                            <h5 class="m-0">
+                                {{ __($titulo) }}
+                                @if ($loop->first)<small class="text-muted">({{ $cliente->Cuenta }})</small>@endif
+                            </h5>
+                        </div>
+                        <dl class="card-body stats-datos {{ $loop->first ? 'stats-datos-2' : '' }}">
+                            @foreach ($datos as $etiqueta => $valor)
+                                <div>
+                                    <dt>{{ __($etiqueta) }}</dt>
+                                    <dd>{{ $valor }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        {{-- En Estadística WebLogin la facturación de arriba es la de todas las tiendas: esta es la de la cuenta --}}
+        @if ($agrupacion)
+            <div class="row">
+                <div class="col-xl-6">
+                    @include('estadisticas.partials.facturacion', ['id' => 'cuenta', 'facturacion' => $facturacion, 'cuenta' => $cliente->Cuenta])
+                </div>
+            </div>
+        @endif
+    @endif
 @endsection

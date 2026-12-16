@@ -65,9 +65,8 @@ class ConsumosController extends Controller
         [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3);
         $empresa = (string) $request->query('empresa');
 
-        return view('consumos.familia-resumen', $comun + [
-            'familia'     => $familia,
-            'proveedores' => $service->resumen($familia, $weblogin, $year, $empresa),
+        return view('consumos.familia-resumen', $comun + $service->resumen($familia, $weblogin, $year, $empresa) + [
+            'familia' => $familia,
         ]);
     }
 

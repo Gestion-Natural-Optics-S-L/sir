@@ -65,6 +65,20 @@ class LineaNegocioService
         return array_filter($lineas, fn ($l) => round($l['total'], 2) != 0);
     }
 
+    /**
+     * Compara dos años de porMeses() de enero a $hastaMes, por línea y en total (ver Comparativa).
+     */
+    public function comparar(array $actual, array $anterior, int $hastaMes): array
+    {
+        $lineas = array_filter(array_keys(self::LINEAS), fn ($l) => isset($actual[$l]) || isset($anterior[$l]));
+        $aFecha = fn (array $anio) => array_combine($lineas, array_map(
+            fn ($l) => (float) array_sum(array_slice($anio[$l]['meses'] ?? [], 0, $hastaMes)),
+            $lineas
+        ));
+
+        return Comparativa::crear($aFecha($actual), $aFecha($anterior));
+    }
+
     /** Nota explicativa de la página (Nat_Sir_Faq 10: diferencia total factura vs consumos). */
     public function nota(): ?array
     {

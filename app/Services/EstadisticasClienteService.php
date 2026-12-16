@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -11,9 +12,8 @@ use Illuminate\Support\Facades\DB;
  * Diferencias con el antiguo:
  *  - La forma de pago sale de CUSTTABLE.PAYMTERMID (el antiguo la pedía a getInfoCliente, que no
  *    seleccionaba esa columna, y salía vacía).
- *  - Evolución mensual: el antiguo tenía "month(fecha) <= DATEADD(Month, -1, getdate())", que compara
- *    un número con una fecha y siempre es cierto, así que en la práctica mostraba desde el mes de
- *    hace 13 meses hasta hoy. Se mantiene ese rango, sin la condición inútil.
+ *  - Evolución mensual: el antiguo mostraba los importes desde el mes de hace 13 meses hasta hoy.
+ *    Ahora son los últimos 12 meses completos frente a los mismos del año anterior.
  */
 class EstadisticasClienteService
 {
@@ -62,8 +62,8 @@ class EstadisticasClienteService
     }
 
     /**
-     * Facturación por mes desde el mes de hace 13 meses (sin intercompañía), de una cuenta o de
-     * todas las tiendas de un weblogin.
+     * Facturación por mes de los últimos 24 meses completos (sin intercompañía), de una cuenta o
+     * de todas las tiendas de un weblogin.
      *
      * @return array<int, array{anio: int, mes: int, importe: float}>
      */
@@ -80,12 +80,39 @@ class EstadisticasClienteService
             FROM CUSTINVOICEJOUR c (nolock)
             INNER JOIN CUSTTABLE ct (nolock) ON ct.ACCOUNTNUM = c.INVOICEACCOUNT AND ct.DATAAREAID = c.DATAAREAID
             WHERE c.DATAAREAID = ?
-              AND c.INVOICEDATE >= DATEADD(mm, DATEDIFF(mm, 0, DATEADD(MONTH, -13, GETDATE())), 0)
+              AND c.INVOICEDATE >= DATEADD(mm, DATEDIFF(mm, 0, GETDATE()) - 24, 0)
+              AND c.INVOICEDATE < DATEADD(mm, DATEDIFF(mm, 0, GETDATE()), 0)
               AND c.INTERCOMPANYCOMPANYID = ''
               AND $filtro
             GROUP BY YEAR(c.INVOICEDATE), MONTH(c.INVOICEDATE)
             ORDER BY YEAR(c.INVOICEDATE), MONTH(c.INVOICEDATE)
         ", [$empresa, $valor]));
+    }
+
+    /**
+     * Compara los últimos 12 meses completos de evolucionMensual() con los mismos meses del año
+     * anterior. Las claves de las filas son "2026-11"; sin facturas en los 24 meses no hay filas.
+     */
+    public function compararUltimos12(array $meses, CarbonInterface $hoy): array
+    {
+        $importes = [];
+        foreach ($meses as $m) {
+            $importes[sprintf('%04d-%02d', $m['anio'], $m['mes'])] = $m['importe'];
+        }
+
+        $actual = [];
+        $anterior = [];
+        $hayDatos = false;
+        for ($i = 12; $i >= 1; $i--) {
+            $mes = $hoy->copy()->startOfMonth()->subMonths($i);
+            $clave = $mes->format('Y-m');
+            $claveAnterior = $mes->copy()->subYear()->format('Y-m');
+            $hayDatos = $hayDatos || isset($importes[$clave]) || isset($importes[$claveAnterior]);
+            $actual[$clave] = $importes[$clave] ?? 0.0;
+            $anterior[$clave] = $importes[$claveAnterior] ?? 0.0;
+        }
+
+        return $hayDatos ? Comparativa::crear($actual, $anterior) : Comparativa::crear([], []);
     }
 
     /** Tiendas (cuentas) del weblogin. */
