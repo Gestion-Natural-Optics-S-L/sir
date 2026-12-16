@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
 @php
-    $eur = fn ($v) => $v === null ? '—' : number_format($v, 2, ',', '.') . ' €';
-    $eur0 = fn ($v) => $v === null ? '—' : number_format($v, 0, ',', '.') . ' €';
+    $eur = fn($v) => $v === null ? '—' : number_format($v, 2, ',', '.') . ' €';
+    $eur0 = fn($v) => $v === null ? '—' : number_format($v, 0, ',', '.') . ' €';
 @endphp
 
 @section('cabecera')
@@ -33,7 +33,9 @@
         <div class="alert alert-warning">{{ __('client.report_not_available') }}</div>
     @elseif ($tipo === 'natural_invierte')
         @php
-            $nombreMes = fn ($m) => $m ? ucfirst(\Carbon\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('F')) : '';
+            $nombreMes = fn($m) => $m
+                ? ucfirst(\Carbon\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('F'))
+                : '';
         @endphp
         <div class="row">
             <div class="col-xl-4">
@@ -107,7 +109,8 @@
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="m-0">{{ __('client.friend_plan_accumulated') }} {{ $year }}</h5>
                         @if ($plan['grupo_actual'] !== '')
-                            <span class="pa-badge-grupo">{{ __('client.friend_plan_your_group') }}: <b>{{ $plan['grupo_actual'] }}</b></span>
+                            <span class="pa-badge-grupo">{{ __('client.friend_plan_your_group') }}:
+                                <b>{{ $plan['grupo_actual'] }}</b></span>
                         @endif
                     </div>
                     <div class="card-body">
@@ -119,14 +122,17 @@
                                     @php $esActual = $t['grupo'] === $plan['grupo_actual']; @endphp
                                     <div class="pa-tramo {{ $esActual ? 'pa-tramo-actual' : '' }}">
                                         @if ($esActual)
-                                            <span class="pa-tramo-marca"><i class="fa-solid fa-star"></i> {{ __('client.friend_plan_your_group') }}</span>
+                                            <span class="pa-tramo-marca"><i class="fa-solid fa-star"></i>
+                                                {{ __('client.friend_plan_your_group') }}</span>
                                         @endif
                                         <div class="pa-tramo-nombre">{{ $t['grupo'] }}</div>
-                                        <div class="pa-tramo-desde">{{ __('client.friend_plan_from') }} {{ $eur0($t['desde']) }}</div>
+                                        <div class="pa-tramo-desde">{{ __('client.friend_plan_from') }}
+                                            {{ $eur0($t['desde']) }}</div>
                                         <dl class="pa-tramo-importes">
                                             <dt><i class="fa-solid fa-coins"></i> {{ __('client.friend_plan_cash') }}</dt>
                                             <dd>{{ $eur($t['metalico']) }}</dd>
-                                            <dt><i class="fa-solid fa-box-open"></i> {{ __('client.friend_plan_product') }}</dt>
+                                            <dt><i class="fa-solid fa-box-open"></i> {{ __('client.friend_plan_product') }}
+                                            </dt>
                                             <dd>{{ $eur($t['producto']) }}</dd>
                                         </dl>
                                     </div>
@@ -173,11 +179,14 @@
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h5 class="m-0">{{ __('client.friend_plan_how_to_use') }}</h5>
                 @if ($eleccion['cerrado'])
-                    <span class="badge rounded-pill bg-secondary"><i class="fa-solid fa-lock"></i> {{ __('client.friend_plan_closed') }}</span>
+                    <span class="badge rounded-pill bg-secondary"><i class="fa-solid fa-lock"></i>
+                        {{ __('client.friend_plan_closed') }}</span>
                 @elseif ($haElegido)
-                    <span class="badge rounded-pill bg-success"><i class="fa-solid fa-check"></i> {{ __('client.friend_plan_chosen') }}</span>
+                    <span class="badge rounded-pill bg-success"><i class="fa-solid fa-check"></i>
+                        {{ __('client.friend_plan_chosen') }}</span>
                 @else
-                    <span class="badge rounded-pill bg-warning text-dark"><i class="fa-regular fa-clock"></i> {{ __('client.friend_plan_pending') }}</span>
+                    <span class="badge rounded-pill bg-warning text-dark"><i class="fa-regular fa-clock"></i>
+                        {{ __('client.friend_plan_pending') }}</span>
                 @endif
             </div>
             <div class="card-body">
@@ -185,53 +194,67 @@
                     <div class="alert alert-success"><i class="fa-solid fa-check"></i> {{ session('pa_ok') }}</div>
                 @endif
                 @if (session('pa_aviso'))
-                    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ session('pa_aviso') }}</div>
+                    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i>
+                        {{ session('pa_aviso') }}</div>
                 @endif
                 @if (session('pa_error'))
-                    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i> {{ session('pa_error') }}</div>
+                    <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i> {{ session('pa_error') }}
+                    </div>
                 @endif
                 @if ($errors->any())
                     <div class="alert alert-danger">
-                        @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
                     </div>
                 @endif
 
                 @if ($eleccion['cerrado'])
-                <div class="pa-opciones {{ $haElegido ? 'pa-opciones-elegidas' : '' }}">
-                    <div class="pa-opcion {{ $eleccion['metalico'] ? 'pa-opcion-elegida' : '' }}">
-                        <div class="pa-opcion-cabecera">
-                            <span><i class="fa-solid fa-coins"></i> {{ __('client.friend_plan_cash_rebate') }}</span>
-                            @if ($eleccion['metalico'])<i class="fa-solid fa-circle-check pa-check"></i>@endif
+                    <div class="pa-opciones {{ $haElegido ? 'pa-opciones-elegidas' : '' }}">
+                        <div class="pa-opcion {{ $eleccion['metalico'] ? 'pa-opcion-elegida' : '' }}">
+                            <div class="pa-opcion-cabecera">
+                                <span><i class="fa-solid fa-coins"></i> {{ __('client.friend_plan_cash_rebate') }}</span>
+                                @if ($eleccion['metalico'])
+                                    <i class="fa-solid fa-circle-check pa-check"></i>
+                                @endif
+                            </div>
+                            <div class="pa-opcion-importe">{{ $eur($tramoActual['metalico'] ?? null) }}</div>
+                            <div class="pa-chips">
+                                <span
+                                    class="pa-chip {{ $eleccion['abono'] ? 'pa-chip-on' : '' }}">{{ __('client.friend_plan_transfer') }}</span>
+                            </div>
                         </div>
-                        <div class="pa-opcion-importe">{{ $eur($tramoActual['metalico'] ?? null) }}</div>
-                        <div class="pa-chips">
-                            <span class="pa-chip {{ $eleccion['abono'] ? 'pa-chip-on' : '' }}">{{ __('client.friend_plan_transfer') }}</span>
+
+                        <div class="pa-opcion {{ $eleccion['producto'] ? 'pa-opcion-elegida' : '' }}">
+                            <div class="pa-opcion-cabecera">
+                                <span><i class="fa-solid fa-box-open"></i>
+                                    {{ __('client.friend_plan_product_rebate') }}</span>
+                                @if ($eleccion['producto'])
+                                    <i class="fa-solid fa-circle-check pa-check"></i>
+                                @endif
+                            </div>
+                            <div class="pa-opcion-importe">{{ $eur($tramoActual['producto'] ?? null) }}</div>
+                            <div class="pa-chips">
+                                @foreach (\App\Services\PlanAmigoService::OPCIONES_PRODUCTO as $id => $clave)
+                                    <span
+                                        class="pa-chip {{ in_array($id, $eleccion['opciones'], true) ? 'pa-chip-on' : '' }}">{{ __($clave) }}</span>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 
-                    <div class="pa-opcion {{ $eleccion['producto'] ? 'pa-opcion-elegida' : '' }}">
-                        <div class="pa-opcion-cabecera">
-                            <span><i class="fa-solid fa-box-open"></i> {{ __('client.friend_plan_product_rebate') }}</span>
-                            @if ($eleccion['producto'])<i class="fa-solid fa-circle-check pa-check"></i>@endif
+                    @if ($eleccion['notas'] !== '')
+                        <div class="mt-3">
+                            <div class="small text-muted mb-1">{{ __('client.observations') }}</div>
+                            <div class="pa-observaciones">{{ $eleccion['notas'] }}</div>
                         </div>
-                        <div class="pa-opcion-importe">{{ $eur($tramoActual['producto'] ?? null) }}</div>
-                        <div class="pa-chips">
-                            @foreach (\App\Services\PlanAmigoService::OPCIONES_PRODUCTO as $id => $clave)
-                                <span class="pa-chip {{ in_array($id, $eleccion['opciones'], true) ? 'pa-chip-on' : '' }}">{{ __($clave) }}</span>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                @if ($eleccion['notas'] !== '')
-                    <div class="mt-3">
-                        <div class="small text-muted mb-1">{{ __('client.observations') }}</div>
-                        <div class="pa-observaciones">{{ $eleccion['notas'] }}</div>
-                    </div>
-                @endif
+                    @endif
                 @else
                     @php
-                        $forma = old('forma', $eleccion['metalico'] ? 'metalico' : ($eleccion['producto'] ? 'producto' : null));
+                        $forma = old(
+                            'forma',
+                            $eleccion['metalico'] ? 'metalico' : ($eleccion['producto'] ? 'producto' : null),
+                        );
                         $opciones = old('opciones', $eleccion['opciones']);
                     @endphp
                     <form method="POST" action="{{ route('fidelizacion.plan_amigo_guardar') }}" id="pa-form">
@@ -241,10 +264,12 @@
                         @endforeach
 
                         <div class="pa-opciones {{ $forma ? 'pa-opciones-elegidas' : '' }}">
-                            <div class="pa-opcion {{ $forma === 'metalico' ? 'pa-opcion-elegida' : '' }}" data-forma="metalico">
+                            <div class="pa-opcion {{ $forma === 'metalico' ? 'pa-opcion-elegida' : '' }}"
+                                data-forma="metalico">
                                 <label class="pa-opcion-cabecera pa-opcion-radio">
                                     <span>
-                                        <input type="radio" name="forma" value="metalico" class="form-check-input me-1" @checked($forma === 'metalico')>
+                                        <input type="radio" name="forma" value="metalico"
+                                            class="form-check-input me-1" @checked($forma === 'metalico')>
                                         <i class="fa-solid fa-coins"></i> {{ __('client.friend_plan_cash_rebate') }}
                                     </span>
                                     <i class="fa-solid fa-circle-check pa-check"></i>
@@ -252,16 +277,19 @@
                                 <div class="pa-opcion-importe">{{ $eur($tramoActual['metalico'] ?? null) }}</div>
                                 <div class="pa-chips">
                                     <label class="pa-chip pa-chip-check">
-                                        <input type="checkbox" name="abono" value="1" @checked(old('abono', $eleccion['abono'] || $forma === 'metalico'))>
+                                        <input type="checkbox" name="abono" value="1"
+                                            @checked(old('abono', $eleccion['abono'] || $forma === 'metalico'))>
                                         {{ __('client.friend_plan_transfer') }}
                                     </label>
                                 </div>
                             </div>
 
-                            <div class="pa-opcion {{ $forma === 'producto' ? 'pa-opcion-elegida' : '' }}" data-forma="producto">
+                            <div class="pa-opcion {{ $forma === 'producto' ? 'pa-opcion-elegida' : '' }}"
+                                data-forma="producto">
                                 <label class="pa-opcion-cabecera pa-opcion-radio">
                                     <span>
-                                        <input type="radio" name="forma" value="producto" class="form-check-input me-1" @checked($forma === 'producto')>
+                                        <input type="radio" name="forma" value="producto"
+                                            class="form-check-input me-1" @checked($forma === 'producto')>
                                         <i class="fa-solid fa-box-open"></i> {{ __('client.friend_plan_product_rebate') }}
                                     </span>
                                     <i class="fa-solid fa-circle-check pa-check"></i>
@@ -270,7 +298,8 @@
                                 <div class="pa-chips">
                                     @foreach (\App\Services\PlanAmigoService::OPCIONES_PRODUCTO as $id => $clave)
                                         <label class="pa-chip pa-chip-check">
-                                            <input type="checkbox" name="opciones[]" value="{{ $id }}" @checked(in_array($id, (array) $opciones, true))>
+                                            <input type="checkbox" name="opciones[]" value="{{ $id }}"
+                                                @checked(in_array($id, (array) $opciones, true))>
                                             {{ __($clave) }}
                                         </label>
                                     @endforeach
@@ -335,7 +364,7 @@
         </div>
 
         <script>
-            $(function () {
+            $(function() {
                 function alternar($fila) {
                     var $detalle = $fila.next('.pa-detalle');
                     $fila.toggleClass('pa-abierta');
@@ -344,23 +373,28 @@
                         return;
                     }
                     $detalle.data('cargado', true).find('td')
-                        .html('<div class="text-center text-muted py-2"><i class="fa-solid fa-spinner fa-spin"></i></div>')
+                        .html(
+                            '<div class="text-center text-muted py-2"><i class="fa-solid fa-spinner fa-spin"></i></div>'
+                            )
                         .load($fila.data('url'));
                 }
 
-                $('.pa-liquidacion').on('click', function () { alternar($(this)); })
-                    .on('keydown', function (e) {
-                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar($(this)); }
+                $('.pa-liquidacion').on('click', function() {
+                        alternar($(this));
+                    })
+                    .on('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            alternar($(this));
+                        }
                     });
 
-                // Elección: metálico o producto (nunca los dos). Las casillas de la forma no
-                // elegida se desactivan y no se envían; al elegir metálico se marca el abono.
-                // Al cambiar de forma se desmarcan las casillas de la otra, para no confundir.
                 var $form = $('#pa-form');
+
                 function pintarForma(alElegir) {
                     var forma = $form.find('input[name="forma"]:checked').val();
                     $form.find('.pa-opciones').toggleClass('pa-opciones-elegidas', !!forma);
-                    $form.find('.pa-opcion').each(function () {
+                    $form.find('.pa-opcion').each(function() {
                         var elegida = $(this).data('forma') === forma;
                         var $casillas = $(this).toggleClass('pa-opcion-elegida', elegida)
                             .find('.pa-chip-check input').prop('disabled', !elegida);
@@ -372,13 +406,17 @@
                         $form.find('input[name="abono"]').prop('checked', true);
                     }
                 }
-                $form.on('change', 'input[name="forma"]', function () { pintarForma(true); });
-                $form.on('submit', function (e) {
+                $form.on('change', 'input[name="forma"]', function() {
+                    pintarForma(true);
+                });
+                $form.on('submit', function(e) {
                     var forma = $form.find('input[name="forma"]:checked').val();
-                    var aviso = !forma ? @json(__('client.friend_plan_choose_option'))
-                        : forma === 'metalico' && !$form.find('input[name="abono"]').is(':checked') ? @json(__('client.friend_plan_choose_transfer'))
-                        : forma === 'producto' && !$form.find('input[name="opciones[]"]:checked').length ? @json(__('client.friend_plan_choose_product'))
-                        : null;
+                    var aviso = !forma ? @json(__('client.friend_plan_choose_option')) :
+                        forma === 'metalico' && !$form.find('input[name="abono"]').is(':checked') ?
+                        @json(__('client.friend_plan_choose_transfer')) :
+                        forma === 'producto' && !$form.find('input[name="opciones[]"]:checked').length ?
+                        @json(__('client.friend_plan_choose_product')) :
+                        null;
                     if (aviso) {
                         e.preventDefault();
                         alert(aviso);
