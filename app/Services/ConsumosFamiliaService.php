@@ -24,12 +24,12 @@ class ConsumosFamiliaService
      * Familia (parámetro de la ruta) => funciones con el facturado por proveedor y mes.
      *  - funciones:      si hay varias, se suman (UNION ALL).
      *  - nombre_vendtab: el nombre del proveedor sale de VENDTABLE en vez de la columna Name de la
-     *                    función (en func_SIR_LIQUIDOS, Name es "PROVEEDOR NOG" incluso para
+     *                    función (en func_SIR_MONTURAS y func_SIR_LIQUIDOS, Name es "PROVEEDOR NOG" incluso para
      *                    Avizor o Alcon).
      */
     public const FAMILIAS = [
         'lentes'        => ['funciones' => ['func_SIR_CRISTALES']],
-        'gafas'         => ['funciones' => ['func_SIR_MONTURAS']],
+        'gafas'         => ['funciones' => ['func_SIR_MONTURAS'], 'nombre_vendtab' => true],
         // Contactología = niveles 802 y 803 del SIR antiguo: lentes de contacto y líquidos
         'contactologia' => ['funciones' => ['func_SIR_LCONTACTO', 'func_SIR_LIQUIDOS'], 'nombre_vendtab' => true],
         // Audio = audífonos (Phonak, Oticon, Beltone/GN, ...) y el D.D. de Natural (cuenta nsl)
