@@ -63,6 +63,8 @@
   "auth.throttle": "Demasiados intentos de inicio de sesión. Por favor, inténtalo de nuevo en :seconds segundos.",
   "auth.profile": "Perfil",
   "auth.toggle_menu": "Mostrar u ocultar el menú",
+  "auth.night_mode": "Activar el modo noche",
+  "auth.day_mode": "Activar el modo día",
   "auth.logout": "Salir",
   "auth.made": "Plataforma hecha por",
   "auth.logout_text": "Seleccione “Salir” a continuación si está listo para finalizar su sesión actual.",

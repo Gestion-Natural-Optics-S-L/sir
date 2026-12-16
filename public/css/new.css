@@ -443,8 +443,8 @@ hr.sidebar-divider2 {
     height: 2.5rem
 }
 
-/* Botón para plegar la barra lateral (escritorio y móvil) */
-.topbar #sidebarToggleTop {
+/* Botones para plegar la barra lateral (escritorio y móvil) y para cambiar entre modo día y noche */
+.topbar :is(#sidebarToggleTop, #botonTema) {
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -456,17 +456,23 @@ hr.sidebar-divider2 {
     border-radius: .5rem
 }
 
-.topbar #sidebarToggleTop:focus-visible {
+.topbar :is(#sidebarToggleTop, #botonTema):focus-visible {
     outline: 2px solid #000;
     outline-offset: 2px
 }
 
-.topbar #sidebarToggleTop:hover {
+.topbar :is(#sidebarToggleTop, #botonTema):hover {
     background-color: #edf2f7
 }
 
-.topbar #sidebarToggleTop:active {
+.topbar :is(#sidebarToggleTop, #botonTema):active {
     background-color: #e2e8f0
+}
+
+/* Luna en modo día, sol en modo noche: el icono es el modo al que se cambia */
+:root:not([data-bs-theme="dark"]) #botonTema .fa-sun,
+[data-bs-theme="dark"] #botonTema .fa-moon {
+    display: none
 }
 
 .topbar .navbar-search {

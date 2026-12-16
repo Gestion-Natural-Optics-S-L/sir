@@ -231,7 +231,6 @@
                 @endif
                 @else
                     @php
-                        // Valores del formulario: lo que se acaba de enviar (si falló) o lo guardado
                         $forma = old('forma', $eleccion['metalico'] ? 'metalico' : ($eleccion['producto'] ? 'producto' : null));
                         $opciones = old('opciones', $eleccion['opciones']);
                     @endphp

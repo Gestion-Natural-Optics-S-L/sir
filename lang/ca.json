@@ -60,6 +60,8 @@
   "auth.throttle": "Massa intents d'inici de sessió. Torna-ho a provar en :seconds segons.",
   "auth.profile": "Perfil",
   "auth.toggle_menu": "Mostrar o amagar el menú",
+  "auth.night_mode": "Activar el mode nit",
+  "auth.day_mode": "Activar el mode dia",
   "auth.logout": "Tancar",
   "auth.made": "Plataforma feta per",
   "auth.logout_text": "Seleccioneu “Tancar” a continuació si està llest per finalitzar la sessió actual.",

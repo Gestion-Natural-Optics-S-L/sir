@@ -13,6 +13,9 @@
 
     <title>SIR Natural Optics Group</title>
 
+    {{-- Modo día / noche: antes que los estilos, para que no haya un destello blanco al abrir en modo noche --}}
+    <script src="{{ asset('js/tema.js') }}"></script>
+
     <!-- Fonts -->
     {{-- <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet"> --}}
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -62,6 +65,9 @@
 
     <script src='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js'></script>
     <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
+
+    {{-- Modo noche: la última, porque redefine colores de todas las anteriores --}}
+    <link href="{{ asset('css/oscuro.css') }}" rel="stylesheet">
 </head>
 
 <body id="page-top">
@@ -128,6 +134,15 @@
                     @endif
 
                     <ul class="navbar-nav ms-auto">
+
+                        <li class="nav-item d-flex align-items-center">
+                            <button type="button" id="botonTema" data-texto-noche="{{ __('auth.night_mode') }}"
+                                data-texto-dia="{{ __('auth.day_mode') }}" aria-label="{{ __('auth.night_mode') }}"
+                                title="{{ __('auth.night_mode') }}">
+                                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                                <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                            </button>
+                        </li>
 
                         <li class="nav-item dropdown no-arrow mx-1">
                             <div class="btn-group nav-link dropdown-toggle" role="group"

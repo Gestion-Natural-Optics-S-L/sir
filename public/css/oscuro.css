@@ -1,0 +1,338 @@
+/*
+ * Modo noche. Se carga la última y todo cuelga de [data-bs-theme="dark"] (lo pone js/tema.js), así que
+ * el modo día no cambia. Bootstrap trae sus componentes en oscuro; aquí van su paleta y los colores
+ * propios de new.css y DataTables. Al añadir un color fijo en new.css, poner aquí su versión de noche.
+ */
+[data-bs-theme="dark"] {
+    --noche-pagina: #151c26;
+    --noche-tarjeta: #1e2733;
+    --noche-realce: #283444;
+    --noche-borde: #3a4758;
+    --noche-texto: #d7dde5;
+    --noche-texto-suave: #a3afbe;
+    --noche-verde: #2cc4b3;         /* el corporativo (#00a091), aclarado para textos e iconos */
+    --noche-verde-fondo: #173a3d;
+    --noche-rojo: #ff7b7b;
+    --noche-ok: #4fce94;
+
+    --bs-body-bg: var(--noche-tarjeta);
+    --bs-body-bg-rgb: 30, 39, 51;
+    --bs-body-color: var(--noche-texto);
+    --bs-body-color-rgb: 215, 221, 229;
+    --bs-secondary-color: var(--noche-texto-suave);
+    --bs-secondary-bg: var(--noche-realce);
+    --bs-secondary-bg-rgb: 40, 52, 68;
+    --bs-tertiary-bg: var(--noche-realce);
+    --bs-tertiary-bg-rgb: 40, 52, 68;
+    --bs-border-color: var(--noche-borde);
+}
+
+/* Solo el contenido: el fondo de body asoma bajo la barra lateral y debe ser igual que ella */
+[data-bs-theme="dark"] #wrapper #content-wrapper {
+    background-color: var(--noche-pagina);
+}
+
+/* ---------- Utilidades de color ---------- */
+[data-bs-theme="dark"] .bg-white {
+    background-color: var(--noche-tarjeta) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: var(--noche-realce) !important;
+}
+
+[data-bs-theme="dark"] :is(.bg-light.text-dark, .text-gray-700, .text-gray-800, .text-gray-900) {
+    color: var(--noche-texto) !important;
+}
+
+[data-bs-theme="dark"] :is(.text-secondary, .text-gray-400, .text-gray-500, .text-gray-600) {
+    color: var(--noche-texto-suave) !important;
+}
+
+[data-bs-theme="dark"] .text-primary {
+    color: #93a9f2 !important;
+}
+
+[data-bs-theme="dark"] :is(.text-success, .fidelidad-ok) {
+    color: var(--noche-ok) !important;
+}
+
+[data-bs-theme="dark"] :is(.text-danger, .fidelidad-ko) {
+    color: var(--noche-rojo) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #8bb9fe;
+    --bs-btn-border-color: #4d7fca;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: var(--noche-texto-suave);
+    --bs-btn-border-color: var(--noche-texto-suave);
+}
+
+/* ---------- Avisos en rojo ---------- */
+[data-bs-theme="dark"] :is(.devolucion, .REEMBOLSO, .REEMCHEQ, .TALONPOR, .REDUCREEMB) {
+    color: var(--noche-rojo);
+    animation-name: blinkTextNoche;
+}
+
+[data-bs-theme="dark"] :is(.REEMBOLSO, .REEMCHEQ, .TALONPOR, .REDUCREEMB) {
+    background-color: var(--noche-realce);
+    border-color: var(--noche-borde);
+}
+
+@keyframes blinkTextNoche {
+
+    60%,
+    100% {
+        color: #ff7b7b;
+    }
+
+    80% {
+        color: transparent;
+    }
+}
+
+[data-bs-theme="dark"] :is(.avisos-cliente, .consumo-no-centralizado) {
+    color: var(--noche-rojo);
+}
+
+[data-bs-theme="dark"] .consumo-centralizado {
+    color: #94c2ad;
+}
+
+/* ---------- Barra superior ---------- */
+[data-bs-theme="dark"] .topbar {
+    border-bottom-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .topbar :is(.topbar-titulo, .topbar-brand) {
+    color: var(--noche-texto);
+}
+
+[data-bs-theme="dark"] .topbar .topbar-brand img {
+    filter: invert(1);
+}
+
+[data-bs-theme="dark"] .topbar .topbar-divider {
+    border-right-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .topbar :is(#sidebarToggleTop, #botonTema) {
+    color: var(--noche-texto);
+    background-color: var(--noche-tarjeta);
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .topbar :is(#sidebarToggleTop, #botonTema):is(:hover, :active) {
+    background-color: var(--noche-realce);
+}
+
+[data-bs-theme="dark"] .topbar :is(#sidebarToggleTop, #botonTema):focus-visible {
+    outline-color: #fff;
+}
+
+/* ---------- Barra lateral ---------- */
+[data-bs-theme="dark"] .sidebar.sidebar-light {
+    --color-menu: var(--noche-verde);
+    background: var(--noche-tarjeta);
+    border-right-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .sidebar-light hr.sidebar-divider {
+    border-top-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .sidebar-light :is(.sidebar-brand-text, .sidebar-heading),
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link,
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link i {
+    color: var(--noche-texto);
+}
+
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link:hover {
+    background: var(--noche-realce);
+}
+
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link[aria-current="page"] {
+    background: color-mix(in srgb, var(--color-menu) 25%, transparent);
+}
+
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link:is([aria-expanded="true"], .menu-cliente-ruta, [aria-current="page"]) i {
+    color: var(--color-menu);
+}
+
+[data-bs-theme="dark"] .sidebar-light .nav-item .nav-link:is([aria-current="page"], .menu-cliente-ruta) span {
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .sidebar-light :is(a, button):focus-visible {
+    outline-color: #fff;
+}
+
+/* ---------- DataTables (trae colores fijos para fondo claro) ---------- */
+[data-bs-theme="dark"] .dataTables_wrapper :is(.dataTables_length, .dataTables_filter, .dataTables_info, .dataTables_processing, .dataTables_paginate) {
+    color: var(--noche-texto);
+}
+
+[data-bs-theme="dark"] .dataTables_wrapper :is(.dataTables_length select, .dataTables_filter input) {
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] table.dataTable :is(thead, tfoot) :is(th, td),
+[data-bs-theme="dark"] table.dataTable.display tbody :is(th, td),
+[data-bs-theme="dark"] table.dataTable.no-footer {
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] table.dataTable.display > tbody > tr:not(.selected) > * {
+    box-shadow: none !important;
+}
+
+[data-bs-theme="dark"] table.dataTable.display > tbody > tr.odd:not(.selected) > * {
+    box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, .03) !important;
+}
+
+[data-bs-theme="dark"] table.dataTable.display > tbody > tr:not(.selected):hover > * {
+    box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, .07) !important;
+}
+
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--noche-texto) !important;
+}
+
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+    color: var(--noche-texto-suave) !important;
+}
+
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button:not(.disabled):hover {
+    background: var(--noche-realce) !important;
+}
+
+[data-bs-theme="dark"] .pagination {
+    --bs-pagination-color: var(--noche-verde) !important;
+}
+
+/* ---------- Tablas de consumos, administración y avisos ---------- */
+[data-bs-theme="dark"] .tabla-consumos :is(.fila-subtotal, .fila-total) td {
+    background: #334155;
+}
+
+[data-bs-theme="dark"] .tabla-consumos .fila-compromiso-fin td {
+    border-bottom-color: #556377;
+}
+
+[data-bs-theme="dark"] .mes-cierre:not(.mes-cierre-hecho) {
+    background: #334155;
+}
+
+[data-bs-theme="dark"] .mes-cierre-hecho {
+    background: #1f7f7e;
+}
+
+[data-bs-theme="dark"] .adm-documento {
+    color: var(--noche-verde);
+}
+
+[data-bs-theme="dark"] .tabla-admin tr.adm-activa > td {
+    background: var(--noche-verde-fondo);
+}
+
+[data-bs-theme="dark"] .adm-agencia {
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .adm-ficha dt {
+    color: var(--noche-texto-suave);
+}
+
+/* ---------- Plan Fidelización ---------- */
+[data-bs-theme="dark"] :is(.pa-badge-grupo, .pa-mes) {
+    background: var(--noche-verde-fondo);
+    color: #7fe0d5;
+}
+
+[data-bs-theme="dark"] :is(.pa-tramo, .pa-enlace, .pa-opcion, .pa-liquidacion-ni) {
+    border-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .pa-tramo {
+    background: var(--noche-tarjeta);
+}
+
+[data-bs-theme="dark"] .pa-tramo:hover {
+    box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .4);
+}
+
+[data-bs-theme="dark"] .pa-tramo-actual {
+    border-color: #00a091;
+    background: linear-gradient(180deg, var(--noche-verde-fondo) 0%, var(--noche-tarjeta) 70%);
+}
+
+[data-bs-theme="dark"] :is(.pa-tramo-nombre, .pa-enlace, .pa-opcion-cabecera, .pa-liquidacion-ni) {
+    color: var(--noche-texto);
+}
+
+[data-bs-theme="dark"] :is(.pa-tramo-desde, .pa-tramo-importes dt, .pa-chip, .pa-enlace .fa-arrow-up-right-from-square),
+[data-bs-theme="dark"] .pa-tabla-detalle th {
+    color: var(--noche-texto-suave);
+}
+
+[data-bs-theme="dark"] :is(.pa-tramo-importes i, .pa-flecha, .pa-opcion-importe) {
+    color: var(--noche-verde);
+}
+
+[data-bs-theme="dark"] :is(.pa-nota, .pa-observaciones) {
+    background: var(--noche-realce);
+}
+
+[data-bs-theme="dark"] .pa-nota {
+    color: var(--noche-texto);
+}
+
+[data-bs-theme="dark"] :is(.pa-enlace, .pa-liquidacion-ni):hover {
+    background: var(--noche-verde-fondo);
+    border-color: #00a091;
+    color: #7fe0d5;
+}
+
+[data-bs-theme="dark"] :is(.pa-enlace, .pa-liquidacion-ni) .fa-file-pdf {
+    color: var(--noche-rojo);
+}
+
+[data-bs-theme="dark"] .pa-opcion-elegida {
+    border-color: #1cc88a;
+    background: #17352f;
+}
+
+[data-bs-theme="dark"] .pa-chip {
+    border-color: #556377;
+}
+
+[data-bs-theme="dark"] :is(.pa-chip-on, .pa-chip-check:has(input:checked)) {
+    background: #1cc88a;
+    border-color: #1cc88a;
+    color: #0b241b;
+}
+
+[data-bs-theme="dark"] .pa-tabla th {
+    background: var(--noche-realce);
+    color: var(--noche-texto-suave);
+    border-bottom-color: var(--noche-borde);
+}
+
+[data-bs-theme="dark"] .pa-tabla tbody tr.pa-liquidacion:is(:hover, :focus) > td {
+    background: var(--noche-verde-fondo);
+}
+
+[data-bs-theme="dark"] .pa-detalle > td {
+    background: #19212c;
+}
+
+[data-bs-theme="dark"] .pa-tabla-detalle th {
+    border-bottom-color: var(--noche-borde);
+}

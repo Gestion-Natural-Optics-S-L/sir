@@ -60,6 +60,8 @@
   "auth.throttle": "Too many login attempts. Please try again in :seconds seconds.",
   "auth.profile": "Profile",
   "auth.toggle_menu": "Show or hide the menu",
+  "auth.night_mode": "Switch to night mode",
+  "auth.day_mode": "Switch to day mode",
   "auth.logout": "Logout",
   "auth.made": "Platform made by",
   "auth.logout_text": "Select \"Logout\" below if you are ready to end your current session.",

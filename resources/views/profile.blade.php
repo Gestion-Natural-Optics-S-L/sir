@@ -50,7 +50,7 @@
             <div class="card shadow mb-4">
 
                 <div class="card-header py-3">
-                    <h6 style="color: #4e73df;" class="m-0 fw-bold">{{ __('auth.account') }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ __('auth.account') }}</h6>
                 </div>
 
                 <div class="card-body p-4">

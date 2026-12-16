@@ -30,7 +30,7 @@ window.SirGraficas = (function () {
     function ejeImporte() {
         return {
             ticks: { beginAtZero: true, maxTicksLimit: 6, callback: euros },
-            gridLines: { color: '#edf0f4', zeroLineColor: '#c5cad3', drawBorder: false }
+            gridLines: { drawBorder: false } // los colores los pone aplicarTema
         };
     }
 
@@ -47,10 +47,43 @@ window.SirGraficas = (function () {
         }
     };
 
+    // Colores de textos, líneas y tooltip según el modo (js/tema.js). Las barras valen para los dos
+    function colores() {
+        return document.documentElement.getAttribute('data-bs-theme') === 'dark'
+            ? { texto: '#a3afbe', linea: '#2f3b4b', cero: '#556377', tooltip: '#0c1118' }
+            : { texto: '#666', linea: '#edf0f4', cero: '#c5cad3', tooltip: 'rgba(0,0,0,0.8)' };
+    }
+
+    function aplicarTema(opciones) {
+        var c = colores();
+        Chart.defaults.global.defaultFontColor = c.texto;
+        opciones.tooltips.backgroundColor = c.tooltip;
+        opciones.scales.xAxes.concat(opciones.scales.yAxes).forEach(function (eje) {
+            eje.gridLines.color = c.linea;
+            eje.gridLines.zeroLineColor = c.cero;
+        });
+    }
+
+    var creadas = [];
+
     function crear(id, config) {
         var lienzo = document.getElementById(id);
-        return lienzo ? new Chart(lienzo, config) : null;
+        if (!lienzo) {
+            return null;
+        }
+        aplicarTema(config.options);
+        var grafica = new Chart(lienzo, config);
+        creadas.push(grafica);
+        return grafica;
     }
+
+    // Sin animación: al imprimir tiene que quedar repintada en el acto
+    document.addEventListener('sir:tema', function () {
+        creadas.forEach(function (grafica) {
+            aplicarTema(grafica.options);
+            grafica.update({ duration: 0 });
+        });
+    });
 
     return {
         /* Barras de una sola serie. g: { etiquetas, valores } */
