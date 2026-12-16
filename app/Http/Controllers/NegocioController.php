@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PROCEDURES;
 use App\Services\LineaNegocioService;
+use App\Services\PeriodoCerrado;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -70,9 +71,10 @@ class NegocioController extends Controller
         $weblogin = (string) $request->query('weblogin');
         $anioActual = (int) now()->year;
         $years = range($anioActual - 2, $anioActual);
-        $year = (int) $request->query('year', $anioActual);
+        $periodo = PeriodoCerrado::deEmpresa((string) $request->query('empresa'));
+        $year = (int) $request->query('year', $periodo->anioPorDefecto());
         if (!in_array($year, $years, true)) {
-            $year = $anioActual;
+            $year = $periodo->anioPorDefecto();
         }
 
         $locale = app()->getLocale();
@@ -84,8 +86,8 @@ class NegocioController extends Controller
             $year     => $service->porMeses($weblogin, $year),
             $year - 1 => $service->porMeses($weblogin, $year - 1),
         ];
-        // Los dos años se comparan hasta el mismo mes: con el año en curso, hasta el último mes completo
-        $hastaMes = $year === $anioActual ? max(1, now()->month - 1) : 12;
+        // Los dos años se comparan hasta el mismo mes: el último cerrado
+        $hastaMes = $periodo->ultimoMes($year, $service->ultimoMesConConsumo($tablas[$year]));
 
         return view('negocio.linea-negocio', [
             'weblogin' => $weblogin,

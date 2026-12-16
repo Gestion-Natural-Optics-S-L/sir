@@ -24,7 +24,7 @@
 @section('main-content')
     @if (empty($comparativa['filas']))
         <div class="card shadow mb-4">
-            <div class="card-body">{{ __('client.no_information') }}</div>
+            <div class="card-body">{{ $mes_sin_cierre === 0 ? __('client.no_closed_months', ['year' => $year, 'anterior' => $year - 1]) : __('client.no_information') }}</div>
         </div>
     @else
         @php

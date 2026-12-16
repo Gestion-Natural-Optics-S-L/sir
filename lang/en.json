@@ -154,6 +154,7 @@
   "client.frames_invoiced_by_type": "Invoiced frames by group",
   "client.months_compared": "Months from January to :mes of each year are compared.",
   "client.same_period": "Same period :year",
+  "client.no_closed_months": ":year has no closed months yet. You can check :anterior.",
   "client.share_of_total": "% of total",
   "client.months_compared_supplier": "Each supplier is compared from January to the month it is updated to; if none is shown, to :mes.",
   "client.biggest_rise": "Biggest increase",

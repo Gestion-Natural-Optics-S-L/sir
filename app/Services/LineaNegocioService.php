@@ -65,6 +65,14 @@ class LineaNegocioService
         return array_filter($lineas, fn ($l) => round($l['total'], 2) != 0);
     }
 
+    /** Último mes con importe en un año de porMeses(); 0 si no hay ninguno. */
+    public function ultimoMesConConsumo(array $lineas): int
+    {
+        $meses = array_map(fn ($l) => array_keys(array_filter($l['meses'], fn ($v) => round($v, 2) != 0)), $lineas);
+
+        return max([0, ...array_merge(...array_values($meses))]);
+    }
+
     /**
      * Compara dos años de porMeses() de enero a $hastaMes, por línea y en total (ver Comparativa).
      */

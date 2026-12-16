@@ -12,4 +12,6 @@
 
 **Resúmenes por familia:** cada proveedor se compara hasta el mes que tiene actualizado (si no lo indica, hasta el de la empresa), para que un retraso no parezca una bajada. Salen también los que solo compraron el año anterior.
 
+**Principio de año:** el consumo de un mes no aparece hasta que se cierra. Línea de negocio y los resúmenes por familia se abren en el año anterior, hasta su último mes cerrado, mientras el nuevo no tenga ninguno.
+
 **Enfoques:** detalle mensual plegado (elegido, prioriza la comparación) o abierto (mejor para revisar importes mes a mes).

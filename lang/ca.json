@@ -154,6 +154,7 @@
   "client.frames_invoiced_by_type": "Facturat de muntures per agrupació",
   "client.months_compared": "Es comparen els mesos de gener a :mes de cada any.",
   "client.same_period": "Mateix període :year",
+  "client.no_closed_months": ":year encara no té cap mes tancat. Pots consultar :anterior.",
   "client.share_of_total": "% del total",
   "client.months_compared_supplier": "Cada proveïdor es compara de gener al mes que té actualitzat; si no l'indica, fins a :mes.",
   "client.biggest_rise": "El que més puja",

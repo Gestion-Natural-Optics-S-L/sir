@@ -63,7 +63,7 @@ class ConsumosFamiliaService
      *
      * @return array{comparativa: array, proveedores: array<string, array{cuenta: string, nombre: string, cierre: ?int}>, mes_sin_cierre: int}
      */
-    public function resumen(string $familia, string $weblogin, int $year, string $empresa): array
+    public function resumen(string $familia, string $weblogin, int $year, string $empresa, PeriodoCerrado $periodo): array
     {
         $proveedores = [];
         $importes = [];
@@ -85,7 +85,8 @@ class ConsumosFamiliaService
         }
 
         $cierres = $this->mesesCierre($empresa, $year);
-        $mesSinCierre = $this->mesCalculo($empresa, $year, []);
+        $conConsumo = array_map(fn ($meses) => array_keys(array_filter($meses, fn ($v) => round($v, 2) != 0)), array_values($importes[$year]));
+        $mesSinCierre = $periodo->ultimoMes($year, max([0, ...array_merge(...$conConsumo)]));
         $nombres = empty(self::FAMILIAS[$familia]['nombre_vendtab'])
             ? []
             : $this->nombresVendtable(array_column($proveedores, 'cuenta'));

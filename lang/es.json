@@ -159,6 +159,7 @@
   "client.frames_invoiced_by_type": "Facturado de monturas por agrupación",
   "client.months_compared": "Se comparan los meses de enero a :mes de cada año.",
   "client.same_period": "Mismo periodo :year",
+  "client.no_closed_months": ":year todavía no tiene ningún mes cerrado. Puedes consultar :anterior.",
   "client.share_of_total": "% del total",
   "client.months_compared_supplier": "Cada proveedor se compara de enero al mes que tiene actualizado; si no lo indica, hasta :mes.",
   "client.biggest_rise": "Lo que más sube",

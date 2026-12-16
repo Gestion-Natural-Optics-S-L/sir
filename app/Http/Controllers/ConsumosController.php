@@ -6,6 +6,7 @@ use App\Models\NAT_BUDGETCLOSED;
 use App\Models\PROCEDURES;
 use App\Services\ConsumosFamiliaService;
 use App\Services\ConsumosProveedorService;
+use App\Services\PeriodoCerrado;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -62,10 +63,11 @@ class ConsumosController extends Controller
      */
     public function familiaResumen(Request $request, string $familia, ConsumosFamiliaService $service)
     {
-        [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3);
         $empresa = (string) $request->query('empresa');
+        $periodo = PeriodoCerrado::deEmpresa($empresa);
+        [$weblogin, $year, $comun] = $this->tablaPorMeses($request, 3, $periodo->anioPorDefecto());
 
-        return view('consumos.familia-resumen', $comun + $service->resumen($familia, $weblogin, $year, $empresa) + [
+        return view('consumos.familia-resumen', $comun + $service->resumen($familia, $weblogin, $year, $empresa, $periodo) + [
             'familia' => $familia,
         ]);
     }
@@ -102,16 +104,17 @@ class ConsumosController extends Controller
 
     /**
      * Datos comunes de las tablas de importes por mes: año pedido (uno de los $numAnios
-     * últimos, como en el SIR antiguo), nombres cortos de los meses y parámetros del cliente.
+     * últimos, como en el SIR antiguo; si no se pide, $anioPorDefecto o el actual), nombres cortos de los meses y parámetros del cliente.
      */
-    private function tablaPorMeses(Request $request, int $numAnios = 4): array
+    private function tablaPorMeses(Request $request, int $numAnios = 4, ?int $anioPorDefecto = null): array
     {
         $weblogin = (string) $request->query('weblogin');
         $anioActual = (int) now()->year;
-        $year = (int) $request->query('year', $anioActual);
+        $anioPorDefecto ??= $anioActual;
+        $year = (int) $request->query('year', $anioPorDefecto);
         $years = range($anioActual - $numAnios + 1, $anioActual);
         if (!in_array($year, $years, true)) {
-            $year = $anioActual;
+            $year = $anioPorDefecto;
         }
 
         $locale = app()->getLocale();
